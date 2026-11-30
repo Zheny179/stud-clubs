@@ -1,0 +1,60 @@
+// Стили компонента EmptyStateLayout
+.empty-state-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+
+  &__content {
+    display: grid;
+    flex: 1;
+    place-items: center;
+    padding: var(--space-4) var(--space-3);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--space-3);
+    align-items: center;
+    width: 100%;
+    max-width: 520px;
+    padding: var(--space-4);
+    text-align: center;
+    background-color: var(--color-bg-elevated);
+    border: var(--border-base);
+    border-radius: var(--border-radius-md);
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    color: var(--color-accent-primary);
+    background-color: var(--color-bg-page);
+    border: var(--border-base);
+    border-radius: var(--border-radius-md);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--font-size-lg, 1.25rem);
+    font-weight: 600;
+    color: var(--color-text-primary);
+  }
+
+  &__description {
+    margin: 0;
+    color: var(--color-text-secondary, var(--color-text-primary));
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-1);
+  }
+}
