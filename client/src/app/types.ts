@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import type { UserRole } from '@studclubs/shared'
 
 /** Идентификатор страницы из Приложения Д ТЗ  */
 export type RouteId =
@@ -34,7 +35,7 @@ export type RouteId =
   | 'С-03'
 
 /** Уровни доступа  */
-export type RequiredRole = 'guest' | 'student' | 'leader' | 'admin'
+export type RequiredRole = UserRole
 
 /** Идентификатор раскладки (шаблона страницы). */
 export type LayoutId = 'main' | 'auth' | 'none'
