@@ -1,7 +1,8 @@
 import { HomePage } from '@/components/pages/HomePage'
 import { StubPage } from '@/components/pages/StubPage'
-import type { RouteConfig } from './types'
+import type { RouteConfig, RouteId } from './types'
 import { createElement, type ComponentType } from 'react'
+import { matchPath } from 'react-router'
 
 /**
  * Создаёт компонент-заглушку с заданным заголовком для маршрута.
@@ -300,3 +301,27 @@ export const ROUTES: readonly RouteConfig[] = [
     component: createStub('Доступ запрещен (403)'),
   },
 ]
+
+/**
+ * Возвращает конфигурацию маршрута по его идентификатору из Приложения Д ТЗ.
+ * @param {RouteId} id - Уникальный шифр маршрута (например, 'П-01').
+ * @returns {RouteConfig | undefined} Конфигурация найденного маршрута.
+ */
+export function getRouteById(id: RouteId): RouteConfig | undefined {
+  return ROUTES.find((route) => route.id === id)
+}
+
+/**
+ * Находит конфигурацию маршрута по фактическому URL-пути с учётом динамических параметров.
+ * @param {string} pathname - Текущий или проверяемый путь (например, '/clubs/robotics').
+ * @returns {RouteConfig | undefined} Конфигурация подходящего маршрута.
+ */
+export function getRouteByPath(pathname: string): RouteConfig | undefined {
+  const matched = ROUTES.find(
+    (route) =>
+      route.path !== '*' &&
+      matchPath({ path: route.path, end: true }, pathname) !== null
+  )
+
+  return matched ?? ROUTES.find((route) => route.path === '*')
+}
