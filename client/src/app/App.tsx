@@ -1,6 +1,20 @@
 import { MainLayout } from '@/components/layouts/MainLayout'
-import { HomePage } from '@/components/pages/HomePage'
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import {
+  createBrowserRouter,
+  Navigate,
+  RouterProvider,
+  type RouteObject,
+} from 'react-router'
+import { ROUTES } from './routes'
+
+const routeObjects: RouteObject[] = ROUTES.map((route) => {
+  const PageComponnent = route.component
+
+  return {
+    path: route.path,
+    element: <PageComponnent />,
+  }
+})
 
 const router = createBrowserRouter(
   [
@@ -8,13 +22,15 @@ const router = createBrowserRouter(
       element: <MainLayout />,
       children: [
         {
-          index: true,
-          element: <HomePage />,
+          path: '/me',
+          element: (
+            <Navigate
+              to="/me/applications"
+              replace
+            />
+          ),
         },
-        {
-          path: '*',
-          element: <h1>Страница не найдена (404)</h1>,
-        },
+        ...routeObjects,
       ],
     },
   ],

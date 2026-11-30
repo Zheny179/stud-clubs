@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "pnpm --filter @studclubs/shared build && tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "lint": "eslint .",
@@ -31,7 +31,8 @@
     "react-hook-form": "7.92.0",
     "react-router": "8.5.1",
     "recharts": "3.10.1",
-    "zustand": "5.1.0"
+    "zustand": "5.1.0",
+    "@studclubs/shared": "workspace:*"
   },
   "devDependencies": {
     "@babel/core": "7.29.7",
