@@ -1,6 +1,7 @@
 import { MainLayout } from '@/components/layouts/MainLayout'
 import {
   createBrowserRouter,
+  Navigate,
   RouterProvider,
   type RouteObject,
 } from 'react-router'
@@ -19,7 +20,18 @@ const router = createBrowserRouter(
   [
     {
       element: <MainLayout />,
-      children: routeObjects,
+      children: [
+        {
+          path: '/me',
+          element: (
+            <Navigate
+              to="/me/applications"
+              replace
+            />
+          ),
+        },
+        ...routeObjects,
+      ],
     },
   ],
   {
