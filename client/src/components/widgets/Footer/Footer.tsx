@@ -1,65 +1,10 @@
 import styles from './Footer.module.scss'
 import { Logo } from '@/components/ui/Logo'
 import { Link } from 'react-router'
+import { NAV_LISTS } from '@/constants/footer'
 
 const COPYRIGHT = 'ГАПОУ «Кузбасский педагогический колледж» · Кемерово, 2026'
 const VERSION = __APP_VERSION__
-
-export interface FooterNavItem {
-  title: string
-  link: string
-}
-
-export interface FooterNavSection {
-  title: string
-  list: FooterNavItem[]
-}
-
-const NAV_LISTS: FooterNavSection[] = [
-  {
-    title: 'РАЗДЕЛЫ',
-    list: [
-      {
-        title: 'Каталог объединений',
-        link: '/catalog',
-      },
-      {
-        title: 'О системе',
-        link: '/about',
-      },
-    ],
-  },
-  {
-    title: 'ДОКУМЕНТЫ',
-    list: [
-      {
-        title: 'Согласие на обработку ПДн',
-        link: '/privacy',
-      },
-      {
-        title: 'Настройки интерфейса',
-        link: '/settings',
-      },
-    ],
-  },
-  {
-    title: 'КОНТАКТЫ',
-    list: [
-      {
-        title: 'ovk@kuzpk.ru',
-        link: 'mailto:ovk@kuzpk.ru',
-      },
-      {
-        title: '+7 3842 55-01-01',
-        link: 'tel:+73842550101',
-      },
-      {
-        title: 'Отдел воспитательной работы',
-        link: '/contacts',
-      },
-    ],
-  },
-]
 
 /**
  * Компонент Footer
