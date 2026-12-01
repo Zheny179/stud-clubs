@@ -38,7 +38,7 @@ export type RouteId =
 export type RequiredRole = UserRole
 
 /** Идентификатор раскладки (шаблона страницы). */
-export type LayoutId = 'main' | 'auth' | 'none'
+export type LayoutId = 'public' | 'auth' | 'workspace' | 'empty-state'
 
 /** Конфигурация отдельного маршрута приложения. */
 export interface RouteConfig {

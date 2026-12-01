@@ -1,4 +1,5 @@
-.header {
+// Стили компонента TopBar
+.top-bar {
   position: sticky;
   top: 0;
   z-index: var(--z-100);
@@ -90,6 +91,23 @@
         background-color: var(--color-action-primary-active);
       }
     }
+  }
+
+  &__workspace-burger {
+    @media (width >= 1024px) {
+      display: none;
+    }
+  }
+
+  &__role-badge {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: 500;
+    color: var(--color-text-secondary, var(--color-text-primary));
+    white-space: nowrap;
+    background-color: var(--color-bg-elevated);
+    border: var(--border-base);
+    border-radius: var(--border-radius-sm);
   }
 }
 
