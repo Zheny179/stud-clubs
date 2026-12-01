@@ -1,49 +1,35 @@
 import { Entity } from './shared/Entity.js'
 import { randomUUID } from 'node:crypto'
 
+// TODO: Пока что не реализованы типизированные ошибки, они будут потом
+// TODO: Сделать документацию JSDoc
+
 interface CategoryProps {
   id: string
+  slug: string
   version: number
 
-  /** @description Наименование направленности */
   name: string
-  /** @description Символьный адрес страницы категории */
-  slug: string
   description?: string
-
-  /** @description Дизайн-токен цвета для светлой темы */
-  colorLight: string
-  /** @description Дизайн-токен цвета для тёмной темы */
-  colorDark: string
-
-  /** @description Порядок отображения в навигации */
-  sortOrder: number
-  /** @description Архивная направленность не предлагается при создании клуба */
-  isArchived: boolean
+  /** @description hex код цвета */
+  color: string
 }
 
 interface CreateCategoryProps {
   name: string
-  slug: string
   description?: string
-
-  colorLight: string
-  colorDark: string
-
-  sortOrder: number
-  isArchived: boolean
+  color: string
 }
 
-/** @description Entity */
+/** @description Entity category */
 export class Category extends Entity<CategoryProps> {
   private constructor(categoryProps: CategoryProps) {
     super(categoryProps)
 
+    this.checkVersion()
+
     this.checkName()
-    this.checkSlug()
     this.checkDescription()
-    this.checkColors()
-    this.checkSortOrder()
   }
 
   // === Фабрики ===
@@ -51,10 +37,12 @@ export class Category extends Entity<CategoryProps> {
    * заглушка
    * @param props заглушка
    */
-  public static createCategoryEntity(props: CreateCategoryProps): Category {
+  public static createNewCategory(props: CreateCategoryProps): Category {
     return new Category({
       ...props,
       id: randomUUID(),
+      // TODO: Сделать полноченную логику работы и заменить заглушки
+      slug: 'заглушка',
       version: 1,
     })
   }
@@ -67,42 +55,34 @@ export class Category extends Entity<CategoryProps> {
     return new Category(props)
   }
 
-  // === Геттеры ===
+  // === Геттеры и сеттеры ===
+  private get slug(): string {
+    return this.props.slug
+  }
   private get version(): number {
     return this.props.version
   }
   private get name(): string {
     return this.props.name
   }
-  private get slug(): string {
-    return this.props.slug
-  }
   private get description(): string | undefined {
     return this.props.description
   }
-  private get colorLight(): string {
-    return this.props.colorLight
-  }
-  private get colorDark(): string {
-    return this.props.colorDark
-  }
-  private get sortOrder(): number {
-    return this.props.sortOrder
-  }
-  private get isArchived(): boolean {
-    return this.props.isArchived
+  private get color(): string {
+    return this.props.color
   }
 
   // === checkFunctions ===
-  private checkName = (): void => {
-    if (!(this.name.trim().length >= 2 && this.name.trim().length <= 80)) {
-      throw new Error('incorrect name Category')
+  private checkVersion = (): void => {
+    if (!(this.version >= 1)) {
+      throw new Error('incorrect version category')
     }
   }
 
-  private checkSlug = (): void => {
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(this.slug)) {
-      throw new Error('incorrect slug Category')
+  private checkName = (): void => {
+    // TODO: Добавить LIMITS.categoryName
+    if (!(this.name.trim().length > 0)) {
+      throw new Error('incorrect name category')
     }
   }
 
@@ -110,27 +90,9 @@ export class Category extends Entity<CategoryProps> {
     if (this.description === undefined) {
       return
     }
-
-    if (!(this.description.trim().length <= 500)) {
-      throw new Error('incorrect description Category')
-    }
-  }
-
-  private checkColors = (): void => {
-    const token = /^--[a-z0-9]+(?:-[a-z0-9]+)*$/
-
-    if (!token.test(this.colorLight)) {
-      throw new Error('incorrect colorLight Category')
-    }
-
-    if (!token.test(this.colorDark)) {
-      throw new Error('incorrect colorDark Category')
-    }
-  }
-
-  private checkSortOrder = (): void => {
-    if (!Number.isInteger(this.sortOrder) || !(this.sortOrder >= 0)) {
-      throw new Error('incorrect sortOrder Category')
+    // TODO: Добавить LIMITS.categoryDescription
+    if (!(this.description.trim().length > 0)) {
+      throw new Error('incorrect description category')
     }
   }
 }
