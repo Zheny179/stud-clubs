@@ -201,6 +201,7 @@ function TopBar(props: TopBarProps) {
               {ROLE_LABELS[role]}
             </span>
             <Button
+              className={clsx(styles['top-bar__actions-logout'])}
               mode="icon"
               icon={<LogOut />}
               label="Выйти"

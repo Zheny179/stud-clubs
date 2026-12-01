@@ -91,6 +91,10 @@
         background-color: var(--color-action-primary-active);
       }
     }
+
+    &-logout {
+      border-radius: var(--border-radius-lg);
+    }
   }
 
   &__workspace-burger {
