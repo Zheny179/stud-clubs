@@ -16,7 +16,7 @@ function createStub(title: string): ComponentType {
 }
 
 /**
- * Единый реестр всех 30 маршрутов Приложения Д ТЗ (требование НМ-06).
+ * Единый реестр всех 31 маршрутов Приложения Д ТЗ (требование НМ-06).
  * Содержит 28 маршрутов приоритета 1 и 2 маршрута приоритета 2 (АД-07, АД-11).
  */
 export const ROUTES: readonly RouteConfig[] = [
@@ -56,6 +56,15 @@ export const ROUTES: readonly RouteConfig[] = [
     layout: 'public',
     priority: 1,
     component: createStub('Подача заявки'),
+  },
+  {
+    id: 'П-05',
+    path: '/about',
+    title: 'О системе',
+    requiredRole: 'GUEST',
+    layout: 'public',
+    priority: 1,
+    component: createStub('О системе'),
   },
   // Аутентификация
   {
