@@ -1,46 +1,36 @@
 import { Entity } from './shared/Entity.js'
+import type { ClubStatus } from '@studclubs/shared'
+import { LIMITS, CLUB_STATUSES } from '@studclubs/shared'
 import { randomUUID } from 'node:crypto'
 
 // TODO: Пока что не реализованы типизированные ошибки, они будут потом
 // TODO: Сделать документацию JSDoc
 
-// TODO: Реализовать сущности
+// TODO: Реализовать сущность
 interface Contact {
   readonly id: number
 }
-interface ScheduleSlot {
-  readonly id: number
-}
-interface MediaSlot {
-  readonly id: number
-}
-
-// TODO: Выделить эти типы в общую папочку shared, когда она появится
-type ActivityForm = 'Regular classes' | 'Project work' | 'One time events'
-type State = 'Active' | 'Recruitment close' | 'Suspended' | 'Disbanded'
 
 interface ClubProps {
   id: string
   slug: string
   version: number
 
+  /** @description Направленность (категория) */
   categoryId: string
+  /** @description Тематические метки (теги) */
   tagsId?: string[]
 
   name: string
   shortDescription: string
   fullDescription: string
 
-  /** @description Действующий руководитель */
-  clubHeadID: string
-
-  /** @description Форма деятельности */
-  activityForms: ActivityForm[]
   /** @description место проведения */
   place?: string
   /** @description Расписание */
-  schedule?: ScheduleSlot[]
-  state: State
+  schedule?: string
+  /** @description Состояние клуба */
+  state: ClubStatus
 
   /** @description Дата основания */
   foundedAt: Date
@@ -49,16 +39,12 @@ interface ClubProps {
 
   /** @description Предельная численность */
   memberLimit: number | null
-  minCourse?: number
-  maxCourse?: number
 
-  /** @description Наличие собеседования */
-  interviewRequired: boolean
-  /** @description Требования к опыту */
-  experienceRequirement?: string
+  /** @description Условия приёма */
+  admissionNotes?: string
 
   contacts: Contact[]
-  media?: MediaSlot[]
+  logo?: string
 }
 
 /** */
@@ -70,25 +56,18 @@ interface CreateClubProps {
   shortDescription: string
   fullDescription: string
 
-  clubHeadID: string
-
-  activityForms: ActivityForm[]
   place?: string
-  schedule?: ScheduleSlot[]
-  state: State
+  schedule?: string
+  state: ClubStatus
 
   foundedAt: Date
 
   memberLimit: number | null
-  minCourse?: number
-  maxCourse?: number
 
-  interviewRequired: boolean
-
-  experienceRequirement?: string
+  admissionNotes?: string
 
   contacts: Contact[]
-  media?: MediaSlot[]
+  logo?: string
 }
 
 /** @description Entity club */
@@ -102,17 +81,15 @@ export class Club extends Entity<ClubProps> {
     this.checkShortDescription()
     this.checkFullDescription()
 
-    this.checkActivityForms()
     this.checkSchedule()
+    this.checkState()
 
     this.checkFoundedAt()
     this.checkDate()
 
     this.checkMemberLimit()
-    this.checkMinCourse()
-    this.checkCourseRequirement()
 
-    this.checkExperienceRequirement()
+    this.checkAdmissionNotes()
     this.checkContacts()
   }
   // === Фабрики ===
@@ -166,20 +143,13 @@ export class Club extends Entity<ClubProps> {
     return this.props.fullDescription
   }
 
-  private get clubHeadID(): string {
-    return this.props.clubHeadID
-  }
-
-  private get activityForms(): ActivityForm[] {
-    return this.props.activityForms
-  }
   private get place(): string | undefined {
     return this.props.place
   }
-  private get schedule(): ScheduleSlot[] | undefined {
+  private get schedule(): string | undefined {
     return this.props.schedule
   }
-  private get state(): State {
+  private get state(): ClubStatus {
     return this.props.state
   }
 
@@ -196,25 +166,17 @@ export class Club extends Entity<ClubProps> {
   private get memberLimit(): number | null {
     return this.props.memberLimit
   }
-  private get minCourse(): number | undefined {
-    return this.props.minCourse
-  }
-  private get maxCourse(): number | undefined {
-    return this.props.maxCourse
-  }
 
-  private get interviewRequired(): boolean {
-    return this.props.interviewRequired
-  }
-  private get experienceRequirement(): string | undefined {
-    return this.props.experienceRequirement
+  private get admissionNotes(): string | undefined {
+    return this.props.admissionNotes
   }
 
   private get contacts(): Contact[] {
     return this.props.contacts
   }
-  private get media(): MediaSlot[] | undefined {
-    return this.props.media
+
+  private get logo(): string | undefined {
+    return this.props.logo
   }
 
   // === checkFunctions ===
@@ -225,7 +187,12 @@ export class Club extends Entity<ClubProps> {
   }
 
   private checkName = (): void => {
-    if (!(this.name.length >= 2 && this.name.length <= 100)) {
+    if (
+      !(
+        this.name.trim().length >= LIMITS.clubName.min &&
+        this.name.trim().length <= LIMITS.clubName.max
+      )
+    ) {
       throw new Error('incorrect name club')
     }
   }
@@ -233,8 +200,8 @@ export class Club extends Entity<ClubProps> {
   private checkShortDescription = (): void => {
     if (
       !(
-        this.shortDescription.length >= 50 &&
-        this.shortDescription.length <= 200
+        this.shortDescription.trim().length >= LIMITS.shortDescription.min &&
+        this.shortDescription.trim().length <= LIMITS.shortDescription.max
       )
     ) {
       throw new Error('incorrect shortDescription club')
@@ -243,29 +210,27 @@ export class Club extends Entity<ClubProps> {
 
   private checkFullDescription = (): void => {
     if (
-      !(this.fullDescription.length > 0 && this.fullDescription.length <= 2500)
+      !(
+        this.fullDescription.trim().length > 0 &&
+        this.fullDescription.trim().length <= LIMITS.fullDescription.max
+      )
     ) {
       throw new Error('incorrect fullDescription club')
     }
   }
 
-  private checkActivityForms = (): void => {
-    if (this.activityForms.length === 0) {
-      throw new Error('incorrect activityForms club')
+  private checkSchedule = (): void => {
+    if (this.schedule !== undefined) {
+      if (!(this.schedule.trim().length >= 1)) {
+        throw new Error('incorrect schedule club')
+      }
     }
   }
 
-  private checkSchedule = (): void => {
-    if (this.schedule !== undefined) {
-      if (!(this.schedule.length >= 1)) {
-        throw new Error('incorrect schedule club')
-      }
+  private checkState = (): void => {
+    if (!CLUB_STATUSES.includes(this.state)) {
+      throw new Error('incorrect state club')
     }
-    this.activityForms.forEach((el: ActivityForm): void => {
-      if (el === 'Regular classes' && typeof this.schedule === 'undefined') {
-        throw new Error('incorrect schedule club')
-      }
-    })
   }
 
   private checkFoundedAt = (): void => {
@@ -286,34 +251,18 @@ export class Club extends Entity<ClubProps> {
     if (this.memberLimit === null) {
       return
     }
-
-    if (!Number.isInteger(this.memberLimit) || !(this.memberLimit >= 5)) {
+    // TODO: Добавить 3 как LIMITS.memberLimit.min
+    if (!Number.isInteger(this.memberLimit) || !(this.memberLimit >= 3)) {
       throw new Error('incorrect memberLimit club')
     }
   }
 
-  private checkMinCourse = (): void => {
-    if (typeof this.minCourse === 'number' && !(this.minCourse >= 1)) {
-      throw new Error('incorrect minCourse club')
-    }
-  }
-
-  private checkCourseRequirement = (): void => {
+  private checkAdmissionNotes = (): void => {
     if (
-      typeof this.minCourse === 'number' &&
-      typeof this.maxCourse === 'number' &&
-      this.minCourse > this.maxCourse
+      typeof this.admissionNotes === 'string' &&
+      !(this.admissionNotes.trim().length <= 2500)
     ) {
-      throw new Error('incorrect course requirement club')
-    }
-  }
-
-  private checkExperienceRequirement = (): void => {
-    if (
-      typeof this.experienceRequirement === 'string' &&
-      !(this.experienceRequirement.length <= 2500)
-    ) {
-      throw new Error('incorrect experienceRequirement club')
+      throw new Error('incorrect admissionNotes club')
     }
   }
 
