@@ -1,17 +1,20 @@
 import { Entity } from './shared/Entity.js'
+import type {
+  MembershipSource,
+  MembershipRole,
+  MembershipStatus,
+  MembershipEndReason,
+} from '@studclubs/shared'
+import {
+  MEMBERSHIP_SOURCES,
+  MEMBERSHIP_ROLES,
+  MEMBERSHIP_STATUSES,
+  MEMBERSHIP_END_REASONS,
+} from '@studclubs/shared'
 import { randomUUID } from 'node:crypto'
 
-type MembershipStatus =
-  | 'Active'
-  | 'Probation'
-  | 'Inactive'
-  | 'Excluded'
-  | 'LeftVoluntarily'
-  | 'Graduated'
-  | 'Expelled'
-
-type ClubRole = 'Head' | 'Deputy' | 'Core' | 'Member' | 'Candidate'
-type MembershipSource = 'ApprovedApplication' | 'Manual'
+// TODO: Пока что не реализованы типизированные ошибки, они будут потом
+// TODO: Сделать документацию JSDoc
 
 interface MembershipProps {
   id: string
@@ -20,44 +23,70 @@ interface MembershipProps {
   studentId: string
   clubId: string
 
-  clubRole: ClubRole
-  status: MembershipStatus
-  /** @description Откуда появилось участие */
+  /** @description Источник возникновения участия */
   source: MembershipSource
-  /** @description Заявка, одобрением которой создано участие */
-  applicationId?: string
+  /** @description Заявка-источник; обязательна при источнике APPLICATION */
+  sourceApplicationId?: string
+  /** @description Причина ручного добавления; обязательна при источнике MANUAL */
+  manualReason?: string
 
-  /** @description Дата вступления */
+  role: MembershipRole
+  status: MembershipStatus
+
   joinedAt: Date
-  /** @description Дата выбытия */
-  leftAt?: Date
-  /** @description Причина принудительного выбытия */
-  leaveReason?: string
+  /** @description Дата завершения; обязательна при состоянии ENDED */
+  endedAt?: Date
+  /** @description Причина завершения; обязательна при состоянии ENDED */
+  endReason?: MembershipEndReason
+  /** @description Комментарий к завершению (В.2, УС-04) */
+  leaveComment?: string
+  /** @description Свободное примечание руководителя */
+  note?: string
+
+  updatedAt: Date
 }
 
 interface CreateMembershipProps {
   studentId: string
   clubId: string
 
-  clubRole: ClubRole
-  status: MembershipStatus
   source: MembershipSource
-  applicationId?: string
+  sourceApplicationId?: string
+  manualReason?: string
+
+  role: MembershipRole
+  status: MembershipStatus
 
   joinedAt: Date
-  leftAt?: Date
-  leaveReason?: string
+  endedAt?: Date
+  endReason?: MembershipEndReason
+  leaveComment?: string
+  note?: string
 }
 
-/** @description Entity */
+/** @description Entity membership */
 export class Membership extends Entity<MembershipProps> {
   private constructor(membershipProps: MembershipProps) {
     super(membershipProps)
 
-    this.checkEnums()
-    this.checkApplicationId()
-    this.checkLeftAt()
-    this.checkLeaveReason()
+    this.checkVersion()
+
+    this.checkStudentId()
+    this.checkClubId()
+
+    this.checkSource()
+    this.checkSourceApplicationId()
+    this.checkManualReason()
+
+    this.checkRole()
+    this.checkStatus()
+
+    this.checkEndedAt()
+    this.checkEndReason()
+    this.checkLeaveComment()
+    this.checkNote()
+
+    this.checkDate()
   }
 
   // === Фабрики ===
@@ -65,13 +94,12 @@ export class Membership extends Entity<MembershipProps> {
    * заглушка
    * @param props заглушка
    */
-  public static createMembershipEntity(
-    props: CreateMembershipProps
-  ): Membership {
+  public static createNewMembership(props: CreateMembershipProps): Membership {
     return new Membership({
       ...props,
       id: randomUUID(),
       version: 1,
+      updatedAt: new Date(),
     })
   }
 
@@ -83,7 +111,7 @@ export class Membership extends Entity<MembershipProps> {
     return new Membership(props)
   }
 
-  // === Геттеры ===
+  // === Геттеры и сеттеры ===
   private get version(): number {
     return this.props.version
   }
@@ -93,107 +121,176 @@ export class Membership extends Entity<MembershipProps> {
   private get clubId(): string {
     return this.props.clubId
   }
-  private get clubRole(): ClubRole {
-    return this.props.clubRole
+  private get source(): MembershipSource {
+    return this.props.source
+  }
+  private get sourceApplicationId(): string | undefined {
+    return this.props.sourceApplicationId
+  }
+  private get manualReason(): string | undefined {
+    return this.props.manualReason
+  }
+  private get role(): MembershipRole {
+    return this.props.role
   }
   private get status(): MembershipStatus {
     return this.props.status
   }
-  private get source(): MembershipSource {
-    return this.props.source
-  }
-  private get applicationId(): string | undefined {
-    return this.props.applicationId
-  }
   private get joinedAt(): Date {
     return this.props.joinedAt
   }
-  private get leftAt(): Date | undefined {
-    return this.props.leftAt
+  private get endedAt(): Date | undefined {
+    return this.props.endedAt
   }
-  private get leaveReason(): string | undefined {
-    return this.props.leaveReason
+  private get endReason(): MembershipEndReason | undefined {
+    return this.props.endReason
+  }
+  private get leaveComment(): string | undefined {
+    return this.props.leaveComment
+  }
+  private get note(): string | undefined {
+    return this.props.note
+  }
+  private get updatedAt(): Date {
+    return this.props.updatedAt
   }
 
   // === checkFunctions ===
-  private checkEnums = (): void => {
-    const statuses: MembershipStatus[] = [
-      'Active',
-      'Probation',
-      'Inactive',
-      'Excluded',
-      'LeftVoluntarily',
-      'Graduated',
-      'Expelled',
-    ]
-    const roles: ClubRole[] = ['Head', 'Deputy', 'Core', 'Member', 'Candidate']
-    const sources: MembershipSource[] = ['ApprovedApplication', 'Manual']
-
-    if (!statuses.includes(this.status)) {
-      throw new Error('incorrect status Membership')
-    }
-
-    if (!roles.includes(this.clubRole)) {
-      throw new Error('incorrect clubRole Membership')
-    }
-
-    if (!sources.includes(this.source)) {
-      throw new Error('incorrect source Membership')
+  private checkVersion = (): void => {
+    if (!(this.version >= 1)) {
+      throw new Error('incorrect version membership')
     }
   }
 
-  private checkApplicationId = (): void => {
-    const fromApplication = this.source === 'ApprovedApplication'
+  private checkStudentId = (): void => {
+    if (!(this.studentId.trim().length > 0)) {
+      throw new Error('incorrect studentId membership')
+    }
+  }
 
-    if (this.applicationId === undefined && !fromApplication) {
+  private checkClubId = (): void => {
+    if (!(this.clubId.trim().length > 0)) {
+      throw new Error('incorrect clubId membership')
+    }
+  }
+
+  private checkSource = (): void => {
+    if (!MEMBERSHIP_SOURCES.includes(this.source)) {
+      throw new Error('incorrect source membership')
+    }
+  }
+
+  private checkSourceApplicationId = (): void => {
+    const fromApplication = this.source === 'APPLICATION'
+
+    if (this.sourceApplicationId === undefined && !fromApplication) {
       return
     }
-
-    if (this.applicationId === undefined) {
-      throw new Error('incorrect applicationId Membership')
+    if (this.sourceApplicationId === undefined) {
+      throw new Error('incorrect sourceApplicationId membership')
     }
-
     if (!fromApplication) {
-      throw new Error('incorrect applicationId Membership')
+      throw new Error('incorrect sourceApplicationId membership')
+    }
+    if (!(this.sourceApplicationId.trim().length > 0)) {
+      throw new Error('incorrect sourceApplicationId membership')
     }
   }
 
-  private checkLeftAt = (): void => {
-    const isLeft =
-      this.status === 'Excluded' ||
-      this.status === 'LeftVoluntarily' ||
-      this.status === 'Graduated' ||
-      this.status === 'Expelled'
+  private checkManualReason = (): void => {
+    const isManual = this.source === 'MANUAL'
 
-    if (this.leftAt === undefined && !isLeft) {
+    if (this.manualReason === undefined && !isManual) {
       return
     }
-
-    if (this.leftAt === undefined) {
-      throw new Error('incorrect leftAt Membership')
+    if (this.manualReason === undefined) {
+      throw new Error('incorrect manualReason membership')
     }
-
-    if (!isLeft) {
-      throw new Error('incorrect leftAt Membership')
+    if (!isManual) {
+      throw new Error('incorrect manualReason membership')
     }
-
-    if (!(this.leftAt >= this.joinedAt)) {
-      throw new Error('incorrect leftAt Membership')
+    if (!(this.manualReason.trim().length > 0)) {
+      throw new Error('incorrect manualReason membership')
     }
   }
 
-  private checkLeaveReason = (): void => {
-    const isForced = this.status === 'Excluded' || this.status === 'Expelled'
-
-    if (isForced && this.leaveReason === undefined) {
-      throw new Error('incorrect leaveReason Membership')
+  private checkRole = (): void => {
+    if (!MEMBERSHIP_ROLES.includes(this.role)) {
+      throw new Error('incorrect role membership')
     }
+  }
 
-    if (
-      this.leaveReason !== undefined &&
-      this.leaveReason.trim().length === 0
-    ) {
-      throw new Error('incorrect leaveReason Membership')
+  private checkStatus = (): void => {
+    if (!MEMBERSHIP_STATUSES.includes(this.status)) {
+      throw new Error('incorrect status membership')
+    }
+  }
+
+  private checkEndedAt = (): void => {
+    const isEnded = this.status === 'ENDED'
+
+    if (this.endedAt === undefined && !isEnded) {
+      return
+    }
+    if (this.endedAt === undefined) {
+      throw new Error('incorrect endedAt membership')
+    }
+    if (!isEnded) {
+      throw new Error('incorrect endedAt membership')
+    }
+    const diff: number = this.endedAt.getTime() - this.joinedAt.getTime()
+    if (!(diff >= 0)) {
+      throw new Error('incorrect endedAt or joinedAt membership')
+    }
+  }
+
+  private checkEndReason = (): void => {
+    const isEnded = this.status === 'ENDED'
+
+    if (this.endReason === undefined && !isEnded) {
+      return
+    }
+    if (this.endReason === undefined) {
+      throw new Error('incorrect endReason membership')
+    }
+    if (!isEnded) {
+      throw new Error('incorrect endReason membership')
+    }
+    if (!MEMBERSHIP_END_REASONS.includes(this.endReason)) {
+      throw new Error('incorrect endReason membership')
+    }
+  }
+
+  private checkLeaveComment = (): void => {
+    const isEnded = this.status === 'ENDED'
+
+    if (this.leaveComment === undefined && !isEnded) {
+      return
+    }
+    if (this.leaveComment === undefined) {
+      throw new Error('incorrect leaveComment membership')
+    }
+    if (!isEnded) {
+      throw new Error('incorrect leaveComment membership')
+    }
+    if (!(this.leaveComment.trim().length > 0)) {
+      throw new Error('incorrect leaveComment membership')
+    }
+  }
+
+  private checkNote = (): void => {
+    if (this.note === undefined) {
+      return
+    }
+    if (!(this.note.trim().length > 0)) {
+      throw new Error('incorrect note membership')
+    }
+  }
+
+  private checkDate = (): void => {
+    const diff: number = this.updatedAt.getTime() - this.joinedAt.getTime()
+    if (!(diff >= 0)) {
+      throw new Error('incorrect updatedAt or joinedAt membership')
     }
   }
 }
