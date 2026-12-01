@@ -1,28 +1,29 @@
 import { Entity } from './shared/Entity.js'
+import { LIMITS } from '@studclubs/shared'
 import { randomUUID } from 'node:crypto'
+
+// TODO: Пока что не реализованы типизированные ошибки, они будут потом
+// TODO: Сделать документацию JSDoc
 
 interface TagProps {
   id: string
+  slug: string
   version: number
 
-  /** @description Наименование тега */
   name: string
-  /** @description Нормализованный идентификатор для поиска дублей */
-  slug: string
 }
 
 interface CreateTagProps {
   name: string
-  slug: string
 }
 
-/** @description Entity */
+/** @description Entity tag */
 export class Tag extends Entity<TagProps> {
   private constructor(tagProps: TagProps) {
     super(tagProps)
 
+    this.checkVersion()
     this.checkName()
-    this.checkSlug()
   }
 
   // === Фабрики ===
@@ -30,10 +31,12 @@ export class Tag extends Entity<TagProps> {
    * заглушка
    * @param props заглушка
    */
-  public static createTagEntity(props: CreateTagProps): Tag {
+  public static createNewTag(props: CreateTagProps): Tag {
     return new Tag({
       ...props,
       id: randomUUID(),
+      // TODO: Сделать полноченную логику работы и заменить заглушки
+      slug: 'заглушка',
       version: 1,
     })
   }
@@ -46,28 +49,32 @@ export class Tag extends Entity<TagProps> {
     return new Tag(props)
   }
 
-  // === Геттеры ===
+  // === Геттеры и сеттеры ===
+  private get slug(): string {
+    return this.props.slug
+  }
   private get version(): number {
     return this.props.version
   }
   private get name(): string {
     return this.props.name
   }
-  private get slug(): string {
-    return this.props.slug
-  }
 
   // === checkFunctions ===
-  // уникальность name и slug проверяет сценарий через репозиторий
-  private checkName = (): void => {
-    if (!(this.name.trim().length >= 1 && this.name.trim().length <= 50)) {
-      throw new Error('incorrect name Tag')
+  private checkVersion = (): void => {
+    if (!(this.version >= 1)) {
+      throw new Error('incorrect version tag')
     }
   }
 
-  private checkSlug = (): void => {
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(this.slug)) {
-      throw new Error('incorrect slug Tag')
+  private checkName = (): void => {
+    if (
+      !(
+        this.name.trim().length >= LIMITS.tag.min &&
+        this.name.trim().length <= LIMITS.tag.max
+      )
+    ) {
+      throw new Error('incorrect name tag')
     }
   }
 }
