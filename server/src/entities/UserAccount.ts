@@ -1,62 +1,59 @@
 import { Entity } from './shared/Entity.js'
+import type { PersonType, AccountStatus } from '@studclubs/shared'
+import { PERSON_TYPES, ACCOUNT_STATUSES } from '@studclubs/shared'
 import { randomUUID } from 'node:crypto'
 
-type AccountStatus = 'Active' | 'Blocked'
-type AccountOwnerType = 'Student' | 'Employee'
+// TODO: Пока что не реализованы типизированные ошибки, они будут потом
+// TODO: Сделать документацию JSDoc
 
 interface UserAccountProps {
   id: string
   version: number
 
-  /** @description Логин, уникальный в пределах Системы */
+  /** @description Тип владельца */
+  ownerType: PersonType
+  studentId?: string
+  employeeId?: string
+
   login: string
-  /** @description Необратимое преобразование пароля; сам пароль не хранится */
+  /** @description Хеш пароля с солью */
   passwordHash: string
 
-  /** @description Тип владельца: обучающийся или сотрудник */
-  ownerType: AccountOwnerType
-  /** @description Ссылка на владельца */
-  ownerId: string
-
   status: AccountStatus
-  /** @description Причина блокировки */
-  blockReason?: string
-  /** @description Дата блокировки */
-  blockedAt?: Date
 
-  /** @description Счётчик неудачных попыток входа */
-  failedAttempts: number
-  /** @description Версия сеанса: увеличение отзывает ранее выпущенные средства доступа */
-  sessionVersion: number
+  createdAt: Date
+  /** @description Дата последнего успешного входа */
+  lastLoginAt?: Date
 }
 
 interface CreateUserAccountProps {
+  ownerType: PersonType
+  studentId?: string
+  employeeId?: string
+
   login: string
   passwordHash: string
 
-  ownerType: AccountOwnerType
-  ownerId: string
-
   status: AccountStatus
-  blockReason?: string
-  blockedAt?: Date
 
-  failedAttempts: number
-  sessionVersion: number
+  lastLoginAt?: Date
 }
 
-/** @description Entity */
+/** @description Entity userAccount */
 export class UserAccount extends Entity<UserAccountProps> {
   private constructor(userAccountProps: UserAccountProps) {
     super(userAccountProps)
 
+    this.checkVersion()
+
+    this.checkOwner()
+
     this.checkLogin()
     this.checkPasswordHash()
-    this.checkOwner()
+
     this.checkStatus()
-    this.checkBlock()
-    this.checkFailedAttempts()
-    this.checkSessionVersion()
+
+    this.checkLastLoginAt()
   }
 
   // === Фабрики ===
@@ -64,13 +61,14 @@ export class UserAccount extends Entity<UserAccountProps> {
    * заглушка
    * @param props заглушка
    */
-  public static createUserAccountEntity(
+  public static createNewUserAccount(
     props: CreateUserAccountProps
   ): UserAccount {
     return new UserAccount({
       ...props,
       id: randomUUID(),
       version: 1,
+      createdAt: new Date(),
     })
   }
 
@@ -82,106 +80,87 @@ export class UserAccount extends Entity<UserAccountProps> {
     return new UserAccount(props)
   }
 
-  // === Геттеры ===
+  // === Геттеры и сеттеры ===
   private get version(): number {
     return this.props.version
+  }
+  private get ownerType(): PersonType {
+    return this.props.ownerType
+  }
+  private get studentId(): string | undefined {
+    return this.props.studentId
+  }
+  private get employeeId(): string | undefined {
+    return this.props.employeeId
   }
   private get login(): string {
     return this.props.login
   }
-  private get ownerType(): AccountOwnerType {
-    return this.props.ownerType
-  }
-  private get ownerId(): string {
-    return this.props.ownerId
+  private get passwordHash(): string {
+    return this.props.passwordHash
   }
   private get status(): AccountStatus {
     return this.props.status
   }
-  private get blockReason(): string | undefined {
-    return this.props.blockReason
+  private get createdAt(): Date {
+    return this.props.createdAt
   }
-  private get blockedAt(): Date | undefined {
-    return this.props.blockedAt
-  }
-  private get failedAttempts(): number {
-    return this.props.failedAttempts
-  }
-  private get sessionVersion(): number {
-    return this.props.sessionVersion
-  }
-
-  /** Только для сохранения */
-  get passwordHash(): string {
-    return this.props.passwordHash
+  private get lastLoginAt(): Date | undefined {
+    return this.props.lastLoginAt
   }
 
   // === checkFunctions ===
-  private checkLogin = (): void => {
-    if (!(this.login.trim().length >= 3 && this.login.trim().length <= 64)) {
-      throw new Error('incorrect login UserAccount')
-    }
-  }
-
-  private checkPasswordHash = (): void => {
-    if (this.passwordHash.trim().length === 0) {
-      throw new Error('incorrect passwordHash UserAccount')
+  private checkVersion = (): void => {
+    if (!(this.version >= 1)) {
+      throw new Error('incorrect version userAccount')
     }
   }
 
   private checkOwner = (): void => {
-    const ownerTypes: AccountOwnerType[] = ['Student', 'Employee']
-
-    if (!ownerTypes.includes(this.ownerType)) {
-      throw new Error('incorrect ownerType UserAccount')
+    if (!PERSON_TYPES.includes(this.ownerType)) {
+      throw new Error('incorrect ownerType userAccount')
     }
 
-    if (this.ownerId.trim().length === 0) {
-      throw new Error('incorrect ownerId UserAccount')
+    const hasStudent = this.studentId !== undefined
+    const hasEmployee = this.employeeId !== undefined
+
+    if (hasStudent === hasEmployee) {
+      throw new Error('incorrect owner link userAccount')
+    }
+    if (this.ownerType === 'STUDENT' && !hasStudent) {
+      throw new Error('incorrect owner link userAccount')
+    }
+    if (this.ownerType === 'EMPLOYEE' && !hasEmployee) {
+      throw new Error('incorrect owner link userAccount')
+    }
+  }
+
+  private checkLogin = (): void => {
+    // TODO: Добавить LIMITS.login
+    if (!(this.login.trim().length > 0)) {
+      throw new Error('incorrect login userAccount')
+    }
+  }
+
+  private checkPasswordHash = (): void => {
+    if (!(this.passwordHash.trim().length > 0)) {
+      throw new Error('incorrect passwordHash userAccount')
     }
   }
 
   private checkStatus = (): void => {
-    const statuses: AccountStatus[] = ['Active', 'Blocked']
-
-    if (!statuses.includes(this.status)) {
-      throw new Error('incorrect status UserAccount')
+    if (!ACCOUNT_STATUSES.includes(this.status)) {
+      throw new Error('incorrect status userAccount')
     }
   }
 
-  private checkBlock = (): void => {
-    const isBlocked = this.status === 'Blocked'
-
-    if (
-      this.blockReason === undefined &&
-      this.blockedAt === undefined &&
-      !isBlocked
-    ) {
+  private checkLastLoginAt = (): void => {
+    if (this.lastLoginAt === undefined) {
       return
     }
-
-    if (this.blockReason === undefined || this.blockedAt === undefined) {
-      throw new Error('incorrect block UserAccount')
-    }
-
-    if (!isBlocked) {
-      throw new Error('incorrect block UserAccount')
-    }
-
-    if (this.blockReason.trim().length === 0) {
-      throw new Error('incorrect blockReason UserAccount')
-    }
-  }
-
-  private checkFailedAttempts = (): void => {
-    if (!Number.isInteger(this.failedAttempts) || !(this.failedAttempts >= 0)) {
-      throw new Error('incorrect failedAttempts UserAccount')
-    }
-  }
-
-  private checkSessionVersion = (): void => {
-    if (!Number.isInteger(this.sessionVersion) || !(this.sessionVersion >= 1)) {
-      throw new Error('incorrect sessionVersion UserAccount')
+    const diff: number = this.lastLoginAt.getTime() - this.createdAt.getTime()
+    if (!(diff >= 0)) {
+      throw new Error('incorrect lastLoginAt or createdAt userAccount')
     }
   }
 }
