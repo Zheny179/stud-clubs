@@ -1,6 +1,10 @@
 import { Entity } from './shared/Entity.js'
 import type { UserRole, AuditAction, AuditEntityType } from '@studclubs/shared'
-import { USER_ROLES, AUDIT_ACTIONS, AUDIT_ENTITY_TYPES } from '@studclubs/shared'
+import {
+  USER_ROLES,
+  AUDIT_ACTIONS,
+  AUDIT_ENTITY_TYPES,
+} from '@studclubs/shared'
 import { randomUUID } from 'node:crypto'
 
 // TODO: Пока что не реализованы типизированные ошибки, они будут потом

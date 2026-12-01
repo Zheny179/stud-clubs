@@ -79,7 +79,9 @@ export class Application extends Entity<ApplicationProps> {
    * заглушка
    * @param props заглушка
    */
-  public static createNewApplication(props: CreateApplicationProps): Application {
+  public static createNewApplication(
+    props: CreateApplicationProps
+  ): Application {
     return new Application({
       ...props,
       id: randomUUID(),

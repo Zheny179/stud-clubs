@@ -101,9 +101,15 @@ export class Employee extends Entity<EmployeeProps> {
   private get version(): number {
     return this.props.version
   }
-  private get lastName(): string { return this.props.lastName }
-  private get firstName(): string { return this.props.firstName }
-  private get patronymic(): string | undefined { return this.props.patronymic }
+  private get lastName(): string {
+    return this.props.lastName
+  }
+  private get firstName(): string {
+    return this.props.firstName
+  }
+  private get patronymic(): string | undefined {
+    return this.props.patronymic
+  }
 
   private get position(): string {
     return this.props.position
@@ -141,32 +147,43 @@ export class Employee extends Entity<EmployeeProps> {
   }
 
   private checkLastName = (): void => {
-    if (!(
-      // TODO: Добавить LIMITS
-      this.lastName.trim().length >= 1 &&
-      this.lastName.trim().length <= 24
-    )) {
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (this.lastName.trim().length >= 1 && this.lastName.trim().length <= 24)
+      )
+    ) {
       throw new Error('incorrect lastName Student')
     }
   }
 
   private checkFirstName = (): void => {
-    if (!(
-      // TODO: Добавить LIMITS
-      this.firstName.trim().length >= 2 &&
-      this.firstName.trim().length <= 24
-    )) {
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (
+          this.firstName.trim().length >= 2 &&
+          this.firstName.trim().length <= 24
+        )
+      )
+    ) {
       throw new Error('incorrect firstName Student')
     }
   }
 
   private checkPatronymic = (): void => {
-    if (this.patronymic === undefined ) { return }
-    if (!(
-      // TODO: Добавить LIMITS
-      this.patronymic.trim().length >= 3 &&
-      this.patronymic.trim().length <= 24
-    )) {
+    if (this.patronymic === undefined) {
+      return
+    }
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (
+          this.patronymic.trim().length >= 3 &&
+          this.patronymic.trim().length <= 24
+        )
+      )
+    ) {
       throw new Error('incorrect patronymic Student')
     }
   }

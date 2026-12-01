@@ -61,7 +61,7 @@ export class LeaderAssignment extends Entity<LeaderAssignmentProps> {
    * @param props заглушка
    */
   public static createNewLeaderAssignment(
-    props: CreateLeaderAssignmentProps,
+    props: CreateLeaderAssignmentProps
   ): LeaderAssignment {
     return new LeaderAssignment({
       ...props,
