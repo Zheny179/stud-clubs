@@ -1,4 +1,3 @@
-import { MainLayout } from '@/components/layouts/MainLayout'
 import {
   createBrowserRouter,
   Navigate,
@@ -6,20 +5,32 @@ import {
   type RouteObject,
 } from 'react-router'
 import { ROUTES } from './routes'
+import type { LayoutId } from './types'
+import { AuthLayout } from '@/components/layouts/AuthLayout'
+import { WorkspaceLayout } from '@/components/layouts/WorkspaceLayout'
+import { EmptyStateLayout } from '@/components/layouts/EmptyStateLayout'
+import { PublicLayout } from '@/components/layouts/PublicLayout'
 
-const routeObjects: RouteObject[] = ROUTES.map((route) => {
-  const PageComponnent = route.component
+/**
+ * Формирует массив объектов маршрутов React Router для заданного типа раскладки.
+ * @param {LayoutId} layoutId - Идентификатор раскладки из реестра маршрутов.
+ * @returns {RouteObject[]} Список дочерних маршрутов для выбранной раскладки.
+ */
+function getRoutesByLayout(layoutId: LayoutId): RouteObject[] {
+  return ROUTES.filter((route) => route.layout === layoutId).map((route) => {
+    const PageComponent = route.component
 
-  return {
-    path: route.path,
-    element: <PageComponnent />,
-  }
-})
+    return {
+      path: route.path,
+      element: <PageComponent />,
+    }
+  })
+}
 
 const router = createBrowserRouter(
   [
     {
-      element: <MainLayout />,
+      element: <PublicLayout />,
       children: [
         {
           path: '/me',
@@ -30,8 +41,20 @@ const router = createBrowserRouter(
             />
           ),
         },
-        ...routeObjects,
+        ...getRoutesByLayout('public'),
       ],
+    },
+    {
+      element: <AuthLayout />,
+      children: getRoutesByLayout('auth'),
+    },
+    {
+      element: <WorkspaceLayout />,
+      children: getRoutesByLayout('workspace'),
+    },
+    {
+      element: <EmptyStateLayout />,
+      children: getRoutesByLayout('empty-state'),
     },
   ],
   {
