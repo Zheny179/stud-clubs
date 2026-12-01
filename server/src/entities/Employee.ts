@@ -1,8 +1,8 @@
 import { Entity } from './shared/Entity.js'
 import { randomUUID } from 'node:crypto'
 
-/** @description Работает | Уволен */
-type employmentStatus = 'Employed' | 'Terminated'
+// TODO: Пока что не реализованы типизированные ошибки, они будут потом
+// TODO: Сделать документацию JSDoc
 
 interface EmployeeProps {
   id: string
@@ -15,16 +15,23 @@ interface EmployeeProps {
   /** @description Отчество */
   patronymic?: string
 
+  /** @description Должность */
   position: string
+  /** @description Подразделение */
   department?: string
-  /** @description Признак действующего работника */
-  employmentStatus: employmentStatus
-
-  /** @description Дата прекращения работы */
-  terminationDate?: Date
 
   email: string
-  phoneNumber: string
+  phone: string
+
+  /** @description Признак действующего работника */
+  isWorking: boolean
+  /** @description Признак администратора */
+  isAdmin: boolean
+  /** @description Дата увольнения */
+  terminatedAt?: Date
+
+  createdAt: Date
+  updatedAt: Date
 }
 
 interface CreateEmployeeProps {
@@ -34,18 +41,21 @@ interface CreateEmployeeProps {
 
   position: string
   department?: string
-  employmentStatus: employmentStatus
-
-  terminationDate?: Date
 
   email: string
-  phoneNumber: string
+  phone: string
+
+  isWorking: boolean
+  isAdmin: boolean
+  terminatedAt?: Date
 }
 
-/** @description Entity */
+/** @description Entity employee */
 export class Employee extends Entity<EmployeeProps> {
   private constructor(employeeProps: EmployeeProps) {
     super(employeeProps)
+
+    this.checkVersion()
 
     this.checkLastName()
     this.checkFirstName()
@@ -53,11 +63,14 @@ export class Employee extends Entity<EmployeeProps> {
 
     this.checkPosition()
     this.checkDepartment()
-    this.checkEmploymentStatus()
 
     this.checkEmail()
-    this.checkPhoneNumber()
-    this.checkTerminationDate()
+    this.checkPhone()
+
+    this.checkIsAdmin()
+    this.checkTerminatedAt()
+
+    this.checkDate()
   }
 
   // === Фабрики ===
@@ -65,11 +78,14 @@ export class Employee extends Entity<EmployeeProps> {
    * заглушка
    * @param props заглушка
    */
-  public static createEmployeeEntity(props: CreateEmployeeProps): Employee {
+  public static createNewEmployee(props: CreateEmployeeProps): Employee {
+    const now = new Date()
     return new Employee({
       ...props,
       id: randomUUID(),
       version: 1,
+      createdAt: now,
+      updatedAt: now,
     })
   }
 
@@ -82,6 +98,9 @@ export class Employee extends Entity<EmployeeProps> {
   }
 
   // === Геттеры и сеттеры ===
+  private get version(): number {
+    return this.props.version
+  }
   private get lastName(): string {
     return this.props.lastName
   }
@@ -98,31 +117,57 @@ export class Employee extends Entity<EmployeeProps> {
   private get department(): string | undefined {
     return this.props.department
   }
-  private get employmentStatus(): employmentStatus {
-    return this.props.employmentStatus
-  }
-
-  private get terminationDate(): Date | undefined {
-    return this.props.terminationDate
-  }
-
   private get email(): string {
     return this.props.email
   }
-  private get phoneNumber(): string {
-    return this.props.phoneNumber
+  private get phone(): string {
+    return this.props.phone
+  }
+  private get isWorking(): boolean {
+    return this.props.isWorking
+  }
+  private get isAdmin(): boolean {
+    return this.props.isAdmin
+  }
+  private get terminatedAt(): Date | undefined {
+    return this.props.terminatedAt
+  }
+  private get createdAt(): Date {
+    return this.props.createdAt
+  }
+  private get updatedAt(): Date {
+    return this.props.updatedAt
   }
 
   // === checkFunctions ===
+  private checkVersion = (): void => {
+    if (!(this.version >= 1)) {
+      throw new Error('incorrect version employee')
+    }
+  }
+
   private checkLastName = (): void => {
-    if (!(this.lastName.length >= 1 && this.lastName.length <= 24)) {
-      throw new Error('incorrect lastName Employee')
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (this.lastName.trim().length >= 1 && this.lastName.trim().length <= 24)
+      )
+    ) {
+      throw new Error('incorrect lastName Student')
     }
   }
 
   private checkFirstName = (): void => {
-    if (!(this.firstName.length >= 2 && this.firstName.length <= 24)) {
-      throw new Error('incorrect firstName Employee')
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (
+          this.firstName.trim().length >= 2 &&
+          this.firstName.trim().length <= 24
+        )
+      )
+    ) {
+      throw new Error('incorrect firstName Student')
     }
   }
 
@@ -130,70 +175,74 @@ export class Employee extends Entity<EmployeeProps> {
     if (this.patronymic === undefined) {
       return
     }
-    if (!(this.patronymic.length >= 3 && this.patronymic.length <= 24)) {
-      throw new Error('incorrect patronymic Employee')
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (
+          this.patronymic.trim().length >= 3 &&
+          this.patronymic.trim().length <= 24
+        )
+      )
+    ) {
+      throw new Error('incorrect patronymic Student')
     }
   }
 
   private checkPosition = (): void => {
-    if (!(this.position.length >= 2 && this.position.length <= 64)) {
-      throw new Error('incorrect position Employee')
+    if (!(this.position.trim().length > 0)) {
+      throw new Error('incorrect position employee')
     }
   }
 
   private checkDepartment = (): void => {
-    if (
-      this.department !== undefined &&
-      !(this.department.length >= 2 && this.department.length <= 64)
-    ) {
-      throw new Error('incorrect department Employee')
+    if (this.department === undefined) {
+      return
     }
-  }
-
-  private checkEmploymentStatus = (): void => {
-    switch (this.employmentStatus) {
-      case 'Employed':
-        return
-      case 'Terminated':
-        return
-      default: {
-        const check: never = this.employmentStatus
-        throw new Error(
-          `incorrect field value employmentStatus: ${check} Employee`
-        )
-      }
-    }
-  }
-
-  private checkTerminationDate = (): void => {
-    if (
-      this.employmentStatus === 'Terminated' &&
-      this.terminationDate === undefined
-    ) {
-      throw new Error('incorrect terminationDate Employee')
-    }
-
-    if (
-      this.employmentStatus === 'Employed' &&
-      this.terminationDate !== undefined
-    ) {
-      throw new Error('incorrect terminationDate Employee')
+    if (!(this.department.trim().length > 0)) {
+      throw new Error('incorrect department employee')
     }
   }
 
   private checkEmail = (): void => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
-      throw new Error('incorrect email Employee')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
+      throw new Error('incorrect email employee')
     }
   }
 
-  private checkPhoneNumber = (): void => {
-    if (
-      !/(?<![\d+a-zA-Zа-яА-ЯёЁ])\+[1-9]\d{6,14}(?![\d+a-zA-Zа-яА-ЯёЁ])/.test(
-        this.phoneNumber
-      )
-    ) {
-      throw new Error('incorrect phoneNumber Employee')
+  private checkPhone = (): void => {
+    // TODO: Добавить проверку формата телефона
+    if (!(this.phone.trim().length > 0)) {
+      throw new Error('incorrect phone employee')
+    }
+  }
+
+  // ОЦ-11: администратором может быть только работающий сотрудник
+  private checkIsAdmin = (): void => {
+    if (this.isAdmin && !this.isWorking) {
+      throw new Error('incorrect isAdmin employee')
+    }
+  }
+
+  private checkTerminatedAt = (): void => {
+    if (this.terminatedAt === undefined && this.isWorking) {
+      return
+    }
+    if (this.terminatedAt === undefined) {
+      throw new Error('incorrect terminatedAt employee')
+    }
+    if (this.isWorking) {
+      throw new Error('incorrect terminatedAt employee')
+    }
+    const diff: number = this.terminatedAt.getTime() - this.createdAt.getTime()
+    if (!(diff >= 0)) {
+      throw new Error('incorrect terminatedAt or createdAt employee')
+    }
+  }
+
+  private checkDate = (): void => {
+    const diff: number = this.updatedAt.getTime() - this.createdAt.getTime()
+    if (!(diff >= 0)) {
+      throw new Error('incorrect updatedAt or createdAt employee')
     }
   }
 }
