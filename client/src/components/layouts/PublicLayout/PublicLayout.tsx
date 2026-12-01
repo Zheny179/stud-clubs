@@ -1,8 +1,8 @@
 import styles from './PublicLayout.module.scss'
-import { SkipBack } from 'lucide-react'
 import { TopBar } from '@/components/widgets/TopBar'
 import { Outlet } from 'react-router'
 import { Footer } from '@/components/widgets/Footer'
+import { SkipLink } from '@/components/ui/SkipLink'
 
 /**
  * Раскладка для публичной зоны и страниц личного кабинета обучающегося
@@ -10,7 +10,7 @@ import { Footer } from '@/components/widgets/Footer'
 function PublicLayout() {
   return (
     <div className={styles['public-layout']}>
-      <SkipBack />
+      <SkipLink />
       <TopBar />
 
       <main
