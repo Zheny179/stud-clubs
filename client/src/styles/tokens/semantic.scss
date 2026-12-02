@@ -1,11 +1,13 @@
+/*
+Отвечают на вопрос «что этот токен означает в интерфейсе?»
+Формат: --{категория}-{что красим}-{роль}-{состояние}
+*/
 :root {
-  /*
-  отвечают на вопрос «что этот цвет/токен означает в интерфейсе?»
-  --{Категория}-{что красим}-{роль}-{состояние}
-  */
-
   --color-bg-page: var(--violet-1000);
   --color-bg-elevated: var(--violet-900);
+  --color-bg-surface: var(--violet-800);
+  --color-bg-subtle: var(--violet-700);
+  --color-bg-overlay: color-mix(in srgb, var(--neutral-1000) 72%, transparent);
   --color-text-primary: var(--neutral-50);
   --color-text-secondary: var(--violet-300);
   --color-text-muted: var(--neutral-400);
@@ -15,19 +17,38 @@
   --color-text-danger: var(--red-light);
   --color-text-success: var(--green);
   --color-accent-primary: var(--purple-300);
+  --color-accent-primary-hover: var(--purple-400);
   --color-accent-secondary: var(--blue-300);
   --color-action-primary: var(--purple-500);
   --color-action-primary-hover: var(--purple-600);
+  --color-action-primary-active: var(--violet-800);
+  --color-action-secondary: var(--violet-800);
+  --color-action-secondary-hover: var(--violet-700);
+  --color-action-secondary-active: var(--violet-600);
   --color-action-icon-filled: var(--violet-500);
   --color-action-soft: var(--violet-800);
-  --color-action-primary-active: var(--violet-800);
-  --color-success: var(--green);
-  --color-danger: var(--red);
-  --color-warning: var(--yellow);
-  --color-info: var(--sky);
+  --color-status-success: var(--green);
+  --color-status-success-bg: color-mix(in srgb, var(--green) 16%, transparent);
+  --color-status-danger: var(--red);
+  --color-status-danger-light: var(--red-light);
+  --color-status-danger-bg: color-mix(in srgb, var(--red) 18%, transparent);
+  --color-status-warning: var(--yellow);
+  --color-status-warning-bg: color-mix(in srgb, var(--yellow) 16%, transparent);
+  --color-status-info: var(--sky);
+  --color-status-info-bg: color-mix(in srgb, var(--sky) 16%, transparent);
+  --color-success: var(--color-status-success);
+  --color-danger: var(--color-status-danger);
+  --color-warning: var(--color-status-warning);
+  --color-info: var(--color-status-info);
+  --color-border-subtle: var(--violet-800);
   --color-border-default: var(--violet-600);
   --color-border-strong: var(--violet-500);
-  --border-base: var(--border-width-thin) solid var(--color-border-default);
+  --color-border-focus: var(--purple-400);
+  --color-border-danger: var(--red-light);
+  --border-base: var(--border-width-thin) var(--border-style-solid)
+    var(--color-border-default);
+  --border-focus: var(--border-width-medium) var(--border-style-dashed)
+    var(--color-accent-primary);
   --transition-base: var(--duration-fast) ease-out;
   --transition-slow: var(--duration-slow) ease-out;
 }

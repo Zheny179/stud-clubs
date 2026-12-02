@@ -1,5 +1,3 @@
-@use '../helpers' as *;
-
 :root {
   --black: #000;
   --white: #fff;
@@ -41,16 +39,14 @@
   --yellow: #e8b731;
   --sky: #00b4fa;
   --lime: #bcf53e;
-  --space-1: #{fluid(4, 2)};
-  --space-2: #{fluid(8, 4)};
-  --space-3: #{fluid(12, 8)};
-  --space-4: #{fluid(16, 12)};
-  --space-5: #{fluid(20, 14)};
-  --space-6: #{fluid(24, 16)};
-  --space-8: #{fluid(32, 24)};
-  --space-10: #{fluid(40, 28)};
-  --space-12: #{fluid(48, 32)};
-  --space-16: #{fluid(64, 40)};
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
   --border-radius-none: 0;
   --border-radius-xs: 2px;
   --border-radius-sm: 4px;
@@ -76,8 +72,10 @@
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
   --duration-fast: 0.2s;
-  --duration-slow: 0.3s;
-  --duration-medium: 0.4s;
+  --duration-medium: 0.3s;
+  --duration-slow: 0.4s;
   --duration-slower: 0.5s;
   --z-100: 100;
+  --z-toast: 130;
+  --z-max: 9999;
 }

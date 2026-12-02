@@ -14,7 +14,7 @@
     width: var(--logo-size);
     height: auto;
     border-radius: inherit;
-    transition: transform 0.15s ease;
+    transition: transform var(--duration-fast) ease;
 
     path:nth-of-type(-n + 4) {
       stroke-dasharray: 1;
@@ -38,7 +38,7 @@
       @for $i from 1 through 4 {
         path:nth-of-type(#{$i}) {
           animation: draw-connection
-            0.55s
+            var(--duration-slower)
             cubic-bezier(0.22, 1, 0.36, 1)
             forwards;
           animation-delay: #{($i - 1) * 0.06s};
@@ -47,7 +47,9 @@
 
       @for $i from 5 through 8 {
         path:nth-of-type(#{$i}) {
-          animation: node-pulse 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+          animation: node-pulse
+            var(--duration-slow)
+            cubic-bezier(0.34, 1.56, 0.64, 1);
           animation-delay: #{($i - 5) * 0.1s};
         }
       }
@@ -98,7 +100,7 @@
     transition: none;
 
     path {
-      animation: none !important;
+      animation: none;
     }
   }
 }
