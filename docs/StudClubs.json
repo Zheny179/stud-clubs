@@ -2,70 +2,32 @@
   "openapi": "3.0.0",
   "info": {
     "title": "StudClubs API",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "description": "API для сервиса студенческих клубов"
   },
+  "servers": [
+    {
+      "url": "http://localhost:{port}",
+      "description": "Локальный сервер разработки",
+      "variables": {
+        "port": {
+          "default": "3000"
+        }
+      }
+    }
+  ],
+  "tags": [
+    {
+      "name": "System",
+      "description": "Системные методы проверки состояния сервера"
+    }
+  ],
   "paths": {
-    "/api/health/": {
+    "/api/health": {
       "post": {
-        "summary": "Проверка на работоспособность сервера и проверка совпадения версии приложения,",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "state": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["state"]
-                },
-                "example": {
-                  "state": "Ok"
-                }
-              }
-            }
-          },
-          "500": {
-            "description": "Error server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["message"]
-                },
-                "examples": {
-                  "ErrorDb": {
-                    "summary": "",
-                    "value": {
-                      "message": "Error connecting to DB"
-                    }
-                  },
-                  "ErrorUnknown": {
-                    "summary": "",
-                    "value": {
-                      "message": "Error unknown"
-                    }
-                  },
-                  "ErrorBuildVersion": {
-                    "summary": "",
-                    "value": {
-                      "message": "Error invalid buildVersion"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "description": "",
+        "tags": ["System"],
+        "summary": "Проверка работоспособности сервера и совпадения версии приложения",
+        "operationId": "checkHealth",
         "requestBody": {
           "required": true,
           "content": {
@@ -78,36 +40,99 @@
               }
             }
           }
+        },
+        "responses": {
+          "200": {
+            "description": "Сервер работает, версия приложения совпадает",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthStatus"
+                },
+                "example": {
+                  "state": "Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Несовпадение версии приложения",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "message": "Error invalid buildVersion"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Внутренняя ошибка сервера",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "examples": {
+                  "ErrorDb": {
+                    "summary": "Ошибка подключения к БД",
+                    "value": {
+                      "message": "Error connecting to DB"
+                    }
+                  },
+                  "ErrorUnknown": {
+                    "summary": "Неизвестная ошибка",
+                    "value": {
+                      "message": "Error unknown"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
   },
   "components": {
-    "parameters": {},
-    "securitySchemes": {},
     "schemas": {
       "SettingsProject": {
-        "title": "",
-        "description": "",
+        "title": "SettingsProject",
+        "description": "Служебная сущность параметров приложения",
         "type": "object",
         "properties": {
           "buildVersion": {
-            "type": "string"
+            "type": "string",
+            "example": "0.1.0"
           }
         },
         "required": ["buildVersion"]
+      },
+      "HealthStatus": {
+        "title": "HealthStatus",
+        "description": "Статус состояния сервиса",
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "example": "Ok"
+          }
+        },
+        "required": ["state"]
+      },
+      "ErrorResponse": {
+        "title": "ErrorResponse",
+        "description": "Стандартный формат ответа с ошибкой",
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["message"]
       }
     }
-  },
-  "servers": [
-    {
-      "url": "http://localhost:{port}",
-      "description": "",
-      "variables": {
-        "port": {
-          "default": "3000"
-        }
-      }
-    }
-  ]
+  }
 }
