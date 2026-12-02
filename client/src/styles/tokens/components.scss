@@ -1,23 +1,9 @@
 @use '../helpers' as *;
 
+// Формат: --{компонент}-{свойство}-{вариант/состояние}
 :root {
-  /*
-  псевдонимы, которые ссылаются на семантические или примитивные токены в контексте конкретного компонента
-
-  --{компонент}-{свойство}
-  */
-
   --container-width: #{$container-desktop-width}px;
-  --container-padding-x: 16px;
-  --header-height: #{fluid(72, 56)};
-  --header-padding-y: #{fluid(12, 4)};
-  --header-padding-y-scrolled: #{fluid(16, 8)};
-  --overlay-padding: #{fluid(20, 8)};
-  --logo-color: var(--color-accent-primary);
-  --logo-color-hover: var(--purple-400);
-  --logo-size: #{fluid(48, 36)};
-  --nav-gap: #{fluid(24, 8)};
-  --button-padding-x: #{fluid(20, 4)};
+  --container-padding-x: var(--space-4);
   --color-mark-bg: color-mix(
     in srgb,
     var(--color-accent-primary) 32%,
@@ -25,19 +11,61 @@
   );
   --color-scrollbar-thumb: var(--color-border-default);
   --color-scrollbar-track: transparent;
-  --footer-padding-y: #{fluid(40, 25)};
-  --footer-section-padding-y: #{fluid(20, 15)};
-  --footer-main-row-gap: 32px;
-  --footer-main-column-gap: 50px;
-  --footer-nav-row-gap: #{fluid(30, 20)};
-  --footer-nav-column-gap: #{fluid(20, 15)};
-  --footer-stack-gap: 12px;
-  --footer-list-gap: 8px;
-  --footer-bottom-gap: 50px;
+  --header-height: #{fluid(72, 56)};
+  --header-padding-y: #{fluid(12, 4)};
+  --header-padding-y-scrolled: #{fluid(16, 8)};
+  --overlay-padding: #{fluid(20, 8)};
+  --nav-gap: #{fluid(24, 8)};
+  --sidenav-width: 264px;
+  --logo-color: var(--color-accent-primary);
+  --logo-color-hover: var(--color-accent-primary-hover);
+  --logo-size: #{fluid(48, 36)};
+  --button-height-sm: var(--space-8);
+  --button-height-md: #{fluid(44, 40)};
+  --button-padding-x: #{fluid(20, 12)};
+  --button-padding-y: var(--space-2);
+  --button-gap: var(--space-2);
+  --button-radius: var(--border-radius-md);
+  --button-bg: var(--color-action-primary);
+  --button-bg-hover: var(--color-action-primary-hover);
+  --button-bg-active: var(--color-action-primary-active);
+  --button-bg-secondary: var(--color-action-secondary);
+  --button-bg-secondary-hover: var(--color-action-secondary-hover);
+  --button-bg-secondary-active: var(--color-action-secondary-active);
+  --button-text: var(--color-text-on-action);
+  --button-border: var(--border-base);
+  --card-bg: var(--color-bg-elevated);
+  --card-bg-hover: var(--color-bg-surface);
+  --card-border: var(--border-base);
+  --card-border-hover: var(--color-border-strong);
+  --card-radius: var(--border-radius-lg);
+  --card-padding: var(--space-5);
+  --card-gap: var(--space-4);
+  --textfield-height: #{fluid(44, 40)};
+  --textfield-padding-x: var(--space-3);
+  --textfield-padding-y: var(--space-2);
+  --textfield-gap: var(--space-2);
+  --textfield-bg: var(--color-bg-elevated);
+  --textfield-border: var(--border-base);
+  --textfield-border-hover: var(--color-border-strong);
+  --textfield-border-focus: var(--color-border-focus);
+  --textfield-border-error: var(--color-border-danger);
+  --textfield-radius: var(--border-radius-md);
+  --textfield-text: var(--color-text-primary);
+  --textfield-placeholder: var(--color-text-muted);
+  --footer-padding-y: #{fluid(40, 24)};
+  --footer-section-padding-y: #{fluid(20, 16)};
+  --footer-main-row-gap: var(--space-8);
+  --footer-main-column-gap: var(--space-12);
+  --footer-nav-row-gap: #{fluid(32, 20)};
+  --footer-nav-column-gap: #{fluid(20, 16)};
+  --footer-stack-gap: var(--space-3);
+  --footer-list-gap: var(--space-2);
+  --footer-bottom-gap: var(--space-12);
   --footer-brand-max-width: 360px;
   --footer-column-min-width: 240px;
-  --footer-title-font-size: 18px;
-  --footer-link-font-size: 14px;
+  --footer-title-font-size: #{fluid(18, 16)};
+  --footer-link-font-size: #{fluid(14, 14)};
   --footer-meta-font-size: #{fluid(14, 12, 1920)};
   --footer-link-opacity: 0.8;
   --footer-divider-blur: 0.5px;
