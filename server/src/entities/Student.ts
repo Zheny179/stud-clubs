@@ -1,12 +1,10 @@
 import { Entity } from './shared/Entity.js'
+import type { EnrollmentStatus } from '@studclubs/shared'
+import { ENROLLMENT_STATUSES } from '@studclubs/shared'
 import { randomUUID } from 'node:crypto'
 
-// TODO: Реализовать типизированные ошибки
+// TODO: Пока что не реализованы типизированные ошибки, они будут потом
 // TODO: Сделать документацию JSDoc
-
-// TODO: Выделить этот тип в общую папочку shared, когда она появится
-/** @description Обучается | Выпущен | Отчислен */
-type enrollmentStatus = 'Enrolled' | 'Graduated' | 'Expelled'
 
 interface StudentProps {
   id: string
@@ -18,66 +16,67 @@ interface StudentProps {
   firstName: string
   /** @description Отчество */
   patronymic?: string
-
-  /** @description Учебная группа */
-  studyGroup: string
+  groupName: string
   course: number
-  speciality: string
+  specialtyCode: string
 
   email?: string
-  phoneNumber: string
-  photo?: string
-
-  interests?: string[]
+  phone: string
 
   /** @description Дата зачисления */
-  enrollmentDate: Date
+  enrolledAt: Date
   /** @description Статус обучения */
-  enrollmentStatus: enrollmentStatus
-  /** @description Дата прекращения обучения */
-  enrollmentEndDate?: Date
+  enrollmentStatus: EnrollmentStatus
   /** @description Год выпуска */
-  graduationYear?: Date
+  graduationYear?: number
+  /** @description Дата прекращения обучения */
+  leftAt?: Date
+
+  createdAt: Date
+  updatedAt: Date
 }
 
 interface CreateStudentProps {
   lastName: string
   firstName: string
   patronymic?: string
+  groupName: string
 
-  studyGroup: string
   course: number
-  speciality: string
+  specialtyCode: string
 
   email?: string
-  phoneNumber: string
-  photo?: string
+  phone: string
 
-  interests?: string[]
-
-  enrollmentDate: Date
-  enrollmentStatus: enrollmentStatus
-  enrollmentEndDate?: Date
-  graduationYear?: Date
+  enrolledAt: Date
+  enrollmentStatus: EnrollmentStatus
+  graduationYear?: number
+  leftAt?: Date
 }
 
-/** @description Entity */
+/** @description Entity student */
 export class Student extends Entity<StudentProps> {
   private constructor(studentProps: StudentProps) {
     super(studentProps)
+
+    this.checkVersion()
 
     this.checkLastName()
     this.checkFirstName()
     this.checkPatronymic()
 
-    this.checkStudyGroup()
+    this.checkGroupName()
     this.checkCourse()
-    this.checkSpeciality()
+    this.checkSpecialtyCode()
 
     this.checkEmail()
-    this.checkPhoneNumber()
-    this.checkEnrollmentEndDate()
+    this.checkPhone()
+
+    this.checkEnrollmentStatus()
     this.checkGraduationYear()
+    this.checkLeftAt()
+
+    this.checkDate()
   }
 
   // === Фабрики ===
@@ -86,10 +85,13 @@ export class Student extends Entity<StudentProps> {
    * @param props заглушка
    */
   public static createNewStudent(props: CreateStudentProps): Student {
+    const now = new Date()
     return new Student({
       ...props,
       id: randomUUID(),
       version: 1,
+      createdAt: now,
+      updatedAt: now,
     })
   }
 
@@ -102,7 +104,9 @@ export class Student extends Entity<StudentProps> {
   }
 
   // === Геттеры и сеттеры ===
-  // TODO: Сделать проверки на все свойства
+  private get version(): number {
+    return this.props.version
+  }
   private get lastName(): string {
     return this.props.lastName
   }
@@ -112,53 +116,68 @@ export class Student extends Entity<StudentProps> {
   private get patronymic(): string | undefined {
     return this.props.patronymic
   }
-
-  private get studyGroup(): string {
-    return this.props.studyGroup
+  private get groupName(): string {
+    return this.props.groupName
   }
   private get course(): number {
     return this.props.course
   }
-  private get speciality(): string {
-    return this.props.speciality
+  private get specialtyCode(): string {
+    return this.props.specialtyCode
   }
-
   private get email(): string | undefined {
     return this.props.email
   }
-  private get phoneNumber(): string {
-    return this.props.phoneNumber
+  private get phone(): string {
+    return this.props.phone
   }
-  private get photo(): string | undefined {
-    return this.props.photo
+  private get enrolledAt(): Date {
+    return this.props.enrolledAt
   }
-
-  private get interests(): string[] | undefined {
-    return this.props.interests
-  }
-
-  private get enrollmentDate(): Date {
-    return this.props.enrollmentDate
-  }
-  private get enrollmentStatus(): enrollmentStatus {
+  private get enrollmentStatus(): EnrollmentStatus {
     return this.props.enrollmentStatus
   }
-  private get enrollmentEndDate(): Date | undefined {
-    return this.props.enrollmentEndDate
-  }
-  private get graduationYear(): Date | undefined {
+  private get graduationYear(): number | undefined {
     return this.props.graduationYear
+  }
+  private get leftAt(): Date | undefined {
+    return this.props.leftAt
+  }
+  private get createdAt(): Date {
+    return this.props.createdAt
+  }
+  private get updatedAt(): Date {
+    return this.props.updatedAt
   }
 
   // === checkFunctions ===
+  private checkVersion = (): void => {
+    if (!(this.version >= 1)) {
+      throw new Error('incorrect version student')
+    }
+  }
+
   private checkLastName = (): void => {
-    if (!(this.lastName.length >= 1 && this.lastName.length <= 24)) {
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (this.lastName.trim().length >= 1 && this.lastName.trim().length <= 24)
+      )
+    ) {
       throw new Error('incorrect lastName Student')
     }
   }
 
   private checkFirstName = (): void => {
-    if (!(this.firstName.length >= 2 && this.firstName.length <= 24)) {
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (
+          this.firstName.trim().length >= 2 &&
+          this.firstName.trim().length <= 24
+        )
+      )
+    ) {
       throw new Error('incorrect firstName Student')
     }
   }
@@ -167,43 +186,38 @@ export class Student extends Entity<StudentProps> {
     if (this.patronymic === undefined) {
       return
     }
-    if (!(this.patronymic.length >= 3 && this.patronymic.length <= 24)) {
+    if (
+      !(
+        // TODO: Добавить LIMITS
+        (
+          this.patronymic.trim().length >= 3 &&
+          this.patronymic.trim().length <= 24
+        )
+      )
+    ) {
       throw new Error('incorrect patronymic Student')
     }
   }
 
-  private checkStudyGroup = (): void => {
-    if (
-      !(
-        this.studyGroup.trim().length >= 2 &&
-        this.studyGroup.trim().length <= 16
-      )
-    ) {
-      throw new Error('incorrect studyGroup Student')
+  private checkGroupName = (): void => {
+    if (!(this.groupName.trim().length > 0)) {
+      throw new Error('incorrect groupName student')
     }
   }
 
   private checkCourse = (): void => {
+    // TODO: Добавить LIMITS.course
     if (
-      !(
-        Number.isInteger(this.course) &&
-        this.course >= 1 &&
-        // TODO: 6 заменить на значение из общего модуля shared
-        this.course <= 6
-      )
+      !Number.isInteger(this.course) ||
+      !(this.course >= 1 && this.course <= 6)
     ) {
-      throw new Error('incorrect course Student')
+      throw new Error('incorrect course student')
     }
   }
 
-  private checkSpeciality = (): void => {
-    if (
-      !(
-        this.speciality.trim().length >= 3 &&
-        this.speciality.trim().length <= 100
-      )
-    ) {
-      throw new Error('incorrect speciality Student')
+  private checkSpecialtyCode = (): void => {
+    if (!(this.specialtyCode.trim().length > 0)) {
+      throw new Error('incorrect specialtyCode student')
     }
   }
 
@@ -211,72 +225,71 @@ export class Student extends Entity<StudentProps> {
     if (this.email === undefined) {
       return
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email)) {
-      throw new Error('incorrect email Student')
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
+      throw new Error('incorrect email student')
     }
   }
 
-  private checkPhoneNumber = (): void => {
-    if (
-      !/(?<![\d+a-zA-Zа-яА-ЯёЁ])\+[1-9]\d{6,14}(?![\d+a-zA-Zа-яА-ЯёЁ])/.test(
-        this.phoneNumber
-      )
-    ) {
-      throw new Error('incorrect phoneNumber Student')
+  private checkPhone = (): void => {
+    // TODO: Добавить проверку формата телефона
+    if (!(this.phone.trim().length > 0)) {
+      throw new Error('incorrect phone student')
     }
   }
 
-  private checkEnrollmentEndDate = (): void => {
-    if (
-      this.enrollmentEndDate === undefined &&
-      this.enrollmentStatus !== 'Enrolled'
-    ) {
-      throw new Error('incorrect enrollmentEndDate Student')
-    }
-
-    if (
-      this.enrollmentEndDate !== undefined &&
-      this.enrollmentStatus === 'Enrolled'
-    ) {
-      throw new Error('incorrect enrollmentEndDate Student')
-    }
-
-    if (this.enrollmentEndDate === undefined) {
-      return
-    }
-
-    if (!(this.enrollmentEndDate >= this.enrollmentDate)) {
-      throw new Error('incorrect enrollmentEndDate Student')
+  private checkEnrollmentStatus = (): void => {
+    if (!ENROLLMENT_STATUSES.includes(this.enrollmentStatus)) {
+      throw new Error('incorrect enrollmentStatus student')
     }
   }
 
   private checkGraduationYear = (): void => {
-    if (
-      this.graduationYear === undefined &&
-      this.enrollmentStatus !== 'Graduated'
-    ) {
+    const isGraduated = this.enrollmentStatus === 'GRADUATED'
+
+    if (this.graduationYear === undefined && !isGraduated) {
       return
     }
-
-    if (
-      this.graduationYear === undefined &&
-      this.enrollmentStatus === 'Graduated'
-    ) {
-      throw new Error('incorrect graduationYear Student')
+    if (this.graduationYear === undefined) {
+      throw new Error('incorrect graduationYear student')
     }
-
-    if (
-      this.graduationYear !== undefined &&
-      this.enrollmentStatus !== 'Graduated'
-    ) {
-      throw new Error('incorrect graduationYear Student')
+    if (!isGraduated) {
+      throw new Error('incorrect graduationYear student')
     }
-
     if (
-      this.graduationYear !== undefined &&
-      this.graduationYear.getTime() - this.enrollmentDate.getTime() < 0
+      !Number.isInteger(this.graduationYear) ||
+      !(this.graduationYear >= this.enrolledAt.getFullYear())
     ) {
-      throw new Error('incorrect graduationYear Student')
+      throw new Error('incorrect graduationYear student')
+    }
+  }
+
+  private checkLeftAt = (): void => {
+    const isEnrolled = this.enrollmentStatus === 'ENROLLED'
+
+    if (this.leftAt === undefined && isEnrolled) {
+      return
+    }
+    if (this.leftAt === undefined) {
+      throw new Error('incorrect leftAt student')
+    }
+    if (isEnrolled) {
+      throw new Error('incorrect leftAt student')
+    }
+    const diff: number = this.leftAt.getTime() - this.enrolledAt.getTime()
+    if (!(diff >= 0)) {
+      throw new Error('incorrect leftAt or enrolledAt student')
+    }
+  }
+
+  private checkDate = (): void => {
+    const diff: number = this.updatedAt.getTime() - this.createdAt.getTime()
+    if (!(diff >= 0)) {
+      throw new Error('incorrect updatedAt or createdAt student')
+    }
+    const enrolledDiff: number =
+      this.createdAt.getTime() - this.enrolledAt.getTime()
+    if (!(enrolledDiff >= 0)) {
+      throw new Error('incorrect createdAt or enrolledAt student')
     }
   }
 }

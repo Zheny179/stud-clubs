@@ -1,21 +1,66 @@
-import { MainLayout } from '@/components/layouts/MainLayout'
-import { HomePage } from '@/components/pages/HomePage'
-import { createBrowserRouter, RouterProvider } from 'react-router'
+import {
+  createBrowserRouter,
+  Navigate,
+  RouterProvider,
+  type RouteObject,
+} from 'react-router'
+import { ROUTES } from './routes'
+import type { LayoutId } from './types'
+import { AuthLayout } from '@/components/layouts/AuthLayout'
+import { WorkspaceLayout } from '@/components/layouts/WorkspaceLayout'
+import { EmptyStateLayout } from '@/components/layouts/EmptyStateLayout'
+import { PublicLayout } from '@/components/layouts/PublicLayout'
+
+/**
+ * Формирует массив объектов маршрутов React Router для заданного типа раскладки.
+ * Маршрут catch-all (`*`) всегда размещается последним, чтобы иметь низший приоритет.
+ * @param {LayoutId} layoutId - Идентификатор раскладки из реестра маршрутов.
+ * @returns {RouteObject[]} Список дочерних маршрутов для выбранной раскладки.
+ */
+function getRoutesByLayout(layoutId: LayoutId): RouteObject[] {
+  const layoutRoutes = ROUTES.filter((route) => route.layout === layoutId)
+
+  const specificRoutes = layoutRoutes.filter((route) => route.path !== '*')
+  const catchAllRoutes = layoutRoutes.filter((route) => route.path === '*')
+
+  return [...specificRoutes, ...catchAllRoutes].map((route) => {
+    const PageComponent = route.component
+
+    return {
+      path: route.path,
+      element: <PageComponent />,
+    }
+  })
+}
 
 const router = createBrowserRouter(
   [
     {
-      element: <MainLayout />,
+      element: <PublicLayout />,
       children: [
         {
-          index: true,
-          element: <HomePage />,
+          path: '/me',
+          element: (
+            <Navigate
+              to="/me/applications"
+              replace
+            />
+          ),
         },
-        {
-          path: '*',
-          element: <h1>Страница не найдена (404)</h1>,
-        },
+        ...getRoutesByLayout('public'),
       ],
+    },
+    {
+      element: <AuthLayout />,
+      children: getRoutesByLayout('auth'),
+    },
+    {
+      element: <WorkspaceLayout />,
+      children: getRoutesByLayout('workspace'),
+    },
+    {
+      element: <EmptyStateLayout />,
+      children: getRoutesByLayout('empty-state'),
     },
   ],
   {
