@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: 560px;
+  max-width: var(--container-width);
   min-height: 60dvh;
   padding: var(--space-6) var(--space-3);
   margin-inline: auto;
@@ -16,7 +16,7 @@
 
     position: relative;
     margin-bottom: var(--space-2);
-    font-weight: 800;
+    font-weight: var(--font-weight-extrabold);
     line-height: 1;
     color: var(--color-accent-primary);
     letter-spacing: -0.03em;
@@ -32,26 +32,26 @@
     background-size: 220% 100%;
     -webkit-text-fill-color: transparent;
     animation:
-      pop-in var(--duration-medium, 0.55s) cubic-bezier(0.22, 1, 0.36, 1) both,
-      float-code 3.8s ease-in-out 0.6s infinite;
+      pop-in var(--duration-slower) cubic-bezier(0.22, 1, 0.36, 1) both,
+      float-code 3.8s ease-in-out var(--duration-slower) infinite;
   }
 
   &__title {
     @include fluid-text(32, 22);
 
     margin-bottom: var(--space-3);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
-    animation: fade-up var(--duration-medium, 0.45s)
-      cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    animation: fade-up var(--duration-slow) cubic-bezier(0.22, 1, 0.36, 1) 0.1s
+      both;
   }
 
   &__desc {
     max-width: 44ch;
     margin-bottom: var(--space-5);
-    color: var(--color-text-secondary, var(--color-text-primary));
-    animation: fade-up var(--duration-medium, 0.45s)
-      cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+    color: var(--color-text-secondary);
+    animation: fade-up var(--duration-slow) cubic-bezier(0.22, 1, 0.36, 1) 0.18s
+      both;
   }
 
   &__search {
@@ -63,15 +63,15 @@
     padding: var(--space-3);
     margin-bottom: var(--space-5);
     overflow: hidden;
-    background-color: var(--color-bg-elevated);
-    border: var(--border-base);
-    border-radius: var(--border-radius-md);
+    background-color: var(--textfield-bg);
+    border: var(--textfield-border);
+    border-radius: var(--textfield-radius);
     transition:
       border-color var(--duration-fast) ease,
       box-shadow var(--duration-fast) ease,
       scale var(--duration-fast) ease;
-    animation: fade-up var(--duration-medium, 0.45s)
-      cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+    animation: fade-up var(--duration-slow) cubic-bezier(0.22, 1, 0.36, 1) 0.26s
+      both;
 
     &::after {
       position: absolute;
@@ -85,16 +85,16 @@
         color-mix(in srgb, var(--color-accent-primary) 16%, transparent) 50%,
         transparent 100%
       );
-      filter: blur(8px);
+      filter: blur(var(--space-2));
       translate: -160% 0;
       animation: search-shimmer 6s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite;
     }
 
     &:focus-within {
-      outline: 2px dashed var(--color-accent-primary);
-      outline-offset: 2px;
-      border-color: var(--color-accent-primary);
-      box-shadow: 0 8px 24px -8px
+      outline: var(--border-focus);
+      outline-offset: var(--border-width-medium);
+      border-color: var(--textfield-border-focus);
+      box-shadow: 0 var(--space-2) var(--space-6) calc(var(--space-2) * -1)
         color-mix(in srgb, var(--color-accent-primary) 28%, transparent);
       scale: 1.01;
 
@@ -122,7 +122,7 @@
       }
 
       &:focus-visible {
-        outline: 2px solid transparent;
+        outline: var(--border-width-medium) solid transparent;
         outline-offset: 0;
       }
     }
@@ -145,8 +145,7 @@
 
   &__item {
     display: flex;
-    animation: fade-up var(--duration-medium, 0.4s)
-      cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: fade-up var(--duration-slow) cubic-bezier(0.22, 1, 0.36, 1) both;
 
     @for $i from 1 through 6 {
       &:nth-child(#{$i}) {
@@ -160,15 +159,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-2) var(--space-4);
+    padding: var(--button-padding-y) var(--button-padding-x);
     overflow: hidden;
-    font-size: var(--font-size-sm, 0.875rem);
-    font-weight: 500;
-    color: var(--color-text-primary);
+    font-size: var(--footer-link-font-size);
+    font-weight: var(--font-weight-medium);
+    color: var(--button-text);
     text-decoration: none;
-    background-color: var(--color-action-primary);
-    border: var(--border-base);
-    border-radius: var(--border-radius-md);
+    background-color: var(--button-bg);
+    border: var(--button-border);
+    border-radius: var(--button-radius);
     transition:
       background-color var(--duration-fast) ease,
       border-color var(--duration-fast) ease,
@@ -187,17 +186,18 @@
         color-mix(in srgb, var(--color-text-primary) 18%, transparent) 50%,
         transparent 100%
       );
-      filter: blur(4px);
+      filter: blur(var(--border-width-heavy));
       translate: -170% 0;
-      transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: translate var(--duration-slower)
+        cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @include hover {
-      background-color: var(--color-action-primary-hover);
+      background-color: var(--button-bg-hover);
       border-color: var(--color-accent-primary);
-      box-shadow: 0 6px 16px -6px
+      box-shadow: 0 var(--space-2) var(--space-4) calc(var(--space-2) * -1)
         color-mix(in srgb, var(--color-accent-primary) 35%, transparent);
-      translate: 0 -2px;
+      translate: 0 calc(var(--border-width-medium) * -1);
 
       &::before {
         translate: 260% 0;
@@ -205,14 +205,14 @@
     }
 
     &:active {
-      background-color: var(--color-action-primary-active);
+      background-color: var(--button-bg-active);
       box-shadow: none;
       translate: 0 1px;
     }
 
     &:focus-visible {
-      outline: 2px dashed var(--color-accent-primary);
-      outline-offset: 2px;
+      outline: var(--border-focus);
+      outline-offset: var(--border-width-medium);
     }
   }
 
@@ -253,13 +253,13 @@
   0% {
     opacity: 0;
     scale: 0.82;
-    translate: 0 18px;
+    translate: 0 var(--space-5);
   }
 
   70% {
     opacity: 1;
     scale: 1.03;
-    translate: 0 -2px;
+    translate: 0 calc(var(--border-width-medium) * -1);
   }
 
   100% {
@@ -272,7 +272,7 @@
 @keyframes fade-up {
   from {
     opacity: 0;
-    translate: 0 16px;
+    translate: 0 var(--space-4);
   }
 
   to {
@@ -288,7 +288,7 @@
   }
 
   50% {
-    translate: 0 -6px;
+    translate: 0 calc(var(--space-2) * -1);
   }
 }
 

@@ -10,7 +10,7 @@
     grid-template-columns: 1fr;
 
     @media (width >= 1024px) {
-      grid-template-columns: 264px 1fr;
+      grid-template-columns: var(--sidenav-width) 1fr;
     }
   }
 
@@ -31,11 +31,11 @@
     position: fixed;
     right: var(--space-3);
     bottom: var(--space-3);
-    z-index: calc(var(--z-100) + 30);
+    z-index: var(--z-toast);
     display: flex;
     flex-direction: column;
     row-gap: var(--space-2);
-    max-width: min(400px, calc(100vw - var(--space-3) * 2));
+    max-width: min(var(--toast-max-width), calc(100vw - var(--space-3) * 2));
     pointer-events: none;
 
     > * {

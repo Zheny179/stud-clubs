@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  max-width: 560px;
+  max-width: var(--container-width);
   min-height: 60dvh;
   padding: var(--space-6) var(--space-3);
   margin-inline: auto;
@@ -16,37 +16,37 @@
 
     position: relative;
     margin-bottom: var(--space-2);
-    font-weight: 800;
+    font-weight: var(--font-weight-extrabold);
     line-height: 1;
-    color: var(--color-status-danger, var(--color-accent-primary));
+    color: var(--color-status-danger);
     letter-spacing: -0.03em;
     animation:
-      pop-in var(--duration-medium, 0.55s) cubic-bezier(0.22, 1, 0.36, 1) both,
-      float-code 3.8s ease-in-out 0.6s infinite;
+      pop-in var(--duration-slower) cubic-bezier(0.22, 1, 0.36, 1) both,
+      float-code 3.8s ease-in-out var(--duration-slower) infinite;
   }
 
   &__title {
     @include fluid-text(32, 22);
 
     margin-bottom: var(--space-3);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
-    animation: fade-up var(--duration-medium, 0.45s)
-      cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    animation: fade-up var(--duration-slow) cubic-bezier(0.22, 1, 0.36, 1) 0.1s
+      both;
   }
 
   &__desc {
     max-width: 46ch;
     margin-bottom: var(--space-5);
-    color: var(--color-text-secondary, var(--color-text-primary));
-    animation: fade-up var(--duration-medium, 0.45s)
-      cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+    color: var(--color-text-secondary);
+    animation: fade-up var(--duration-slow) cubic-bezier(0.22, 1, 0.36, 1) 0.18s
+      both;
   }
 
   &__role {
     display: inline-block;
     padding: 0 var(--space-2);
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
     background-color: var(--color-bg-elevated);
     border: var(--border-base);
@@ -60,8 +60,8 @@
     align-items: center;
     justify-content: center;
     width: 100%;
-    animation: fade-up var(--duration-medium, 0.45s)
-      cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+    animation: fade-up var(--duration-slow) cubic-bezier(0.22, 1, 0.36, 1) 0.26s
+      both;
   }
 
   &__link {
@@ -69,15 +69,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: var(--space-2) var(--space-4);
+    padding: var(--button-padding-y) var(--button-padding-x);
     overflow: hidden;
-    font-size: var(--font-size-sm, 0.875rem);
-    font-weight: 500;
+    font-size: var(--footer-link-font-size);
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
     text-decoration: none;
     background-color: var(--color-bg-elevated);
     border: var(--border-base);
-    border-radius: var(--border-radius-md);
+    border-radius: var(--button-radius);
     transition:
       background-color var(--duration-fast) ease,
       border-color var(--duration-fast) ease,
@@ -96,16 +96,17 @@
         color-mix(in srgb, var(--color-text-primary) 18%, transparent) 50%,
         transparent 100%
       );
-      filter: blur(4px);
+      filter: blur(var(--border-width-heavy));
       translate: -170% 0;
-      transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: translate var(--duration-slower)
+        cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     @include hover {
       border-color: var(--color-accent-primary);
-      box-shadow: 0 6px 16px -6px
+      box-shadow: 0 var(--space-2) var(--space-4) calc(var(--space-2) * -1)
         color-mix(in srgb, var(--color-accent-primary) 35%, transparent);
-      translate: 0 -2px;
+      translate: 0 calc(var(--border-width-medium) * -1);
 
       &::before {
         translate: 260% 0;
@@ -118,19 +119,19 @@
     }
 
     &:focus-visible {
-      outline: 2px dashed var(--color-accent-primary);
-      outline-offset: 2px;
+      outline: var(--border-focus);
+      outline-offset: var(--border-width-medium);
     }
 
     &--primary {
-      background-color: var(--color-action-primary);
+      background-color: var(--button-bg);
 
       @include hover {
-        background-color: var(--color-action-primary-hover);
+        background-color: var(--button-bg-hover);
       }
 
       &:active {
-        background-color: var(--color-action-primary-active);
+        background-color: var(--button-bg-active);
       }
     }
   }
@@ -161,13 +162,13 @@
   0% {
     opacity: 0;
     scale: 0.82;
-    translate: 0 18px;
+    translate: 0 var(--space-5);
   }
 
   70% {
     opacity: 1;
     scale: 1.03;
-    translate: 0 -2px;
+    translate: 0 calc(var(--border-width-medium) * -1);
   }
 
   100% {
@@ -180,7 +181,7 @@
 @keyframes fade-up {
   from {
     opacity: 0;
-    translate: 0 16px;
+    translate: 0 var(--space-4);
   }
 
   to {
@@ -196,6 +197,6 @@
   }
 
   50% {
-    translate: 0 -6px;
+    translate: 0 calc(var(--space-2) * -1);
   }
 }

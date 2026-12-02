@@ -1,10 +1,9 @@
 // Стили компонента SideNav
-// Стили компонента SideNav
 .side-nav-backdrop {
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-100) + 10);
-  background-color: rgb(0 0 0 / 60%);
+  background-color: var(--color-bg-overlay);
 
   @media (width >= 1024px) {
     display: none;
@@ -17,7 +16,7 @@
   z-index: calc(var(--z-100) + 20);
   display: flex;
   flex-direction: column;
-  width: 264px;
+  width: var(--sidenav-width);
   max-width: 85vw;
   padding: var(--space-3);
   overflow-y: auto;
@@ -32,10 +31,10 @@
 
   @media (width >= 1024px) {
     position: sticky;
-    top: var(--header-height, 64px);
+    top: var(--header-height);
     z-index: 1;
     max-width: none;
-    height: calc(100dvh - var(--header-height, 64px));
+    height: calc(100dvh - var(--header-height));
     background-color: var(--color-bg-page);
     translate: 0 0;
     transition: none;
@@ -55,7 +54,7 @@
   }
 
   &__mobile-title {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--color-text-primary);
   }
 
@@ -73,8 +72,8 @@
     column-gap: var(--space-2);
     align-items: center;
     padding: var(--space-2) var(--space-3);
-    font-size: var(--font-size-sm, 0.875rem);
-    color: var(--color-text-secondary, var(--color-text-primary));
+    font-size: var(--footer-link-font-size);
+    color: var(--color-text-secondary);
     text-decoration: none;
     border-radius: var(--border-radius-md);
     transition:
@@ -87,10 +86,11 @@
     }
 
     &.is-active {
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
       color: var(--color-text-primary);
       background-color: var(--color-bg-elevated);
-      box-shadow: inset 3px 0 0 var(--color-accent-primary);
+      box-shadow: inset var(--border-width-thick) 0 0
+        var(--color-accent-primary);
     }
   }
 }

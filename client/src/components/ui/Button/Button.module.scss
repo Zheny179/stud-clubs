@@ -6,20 +6,20 @@
 
   &--primary,
   &--burger-menu {
-    color: var(--color-text-primary);
-    background-color: var(--color-action-primary);
+    color: var(--button-text);
+    background-color: var(--button-bg);
   }
 
   &--burger-menu,
   &--icon {
-    padding: var(--space-2);
+    padding: var(--button-padding-y);
     border-radius: 50%;
 
     .button__icon {
       @include fluid-text(36, 20);
 
       @include mobile {
-        @include fluid-text(48, 30);
+        @include fluid-text(48, 32);
       }
     }
   }
@@ -28,23 +28,31 @@
   &--icon-filled {
     @include flex-center(true);
 
-    border: var(--border-base);
+    border: var(--button-border);
   }
 
   &--primary {
-    padding: var(--space-2) var(--button-padding-x);
+    padding: var(--button-padding-y) var(--button-padding-x);
     border-radius: var(--border-radius-lg);
+
+    @include hover {
+      background-color: var(--button-bg-hover);
+    }
+
+    &:active {
+      background-color: var(--button-bg-active);
+    }
   }
 
   &--burger-menu {
     @include flex-center(true);
 
     @include hover {
-      background-color: var(--color-action-primary-hover);
+      background-color: var(--button-bg-hover);
     }
 
     &:active {
-      background-color: var(--color-action-primary-active);
+      background-color: var(--button-bg-active);
     }
   }
 
@@ -53,10 +61,10 @@
   }
 
   &--icon-filled {
-    padding: 2px;
-    color: var(--color-text-on-action);
+    padding: var(--space-1);
+    color: var(--button-text);
     background-color: var(--color-action-soft);
-    border-radius: var(--border-radius-md);
+    border-radius: var(--button-radius);
   }
 
   &.is-disabled {
