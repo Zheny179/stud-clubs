@@ -1,0 +1,113 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "StudClubs API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/health/": {
+      "post": {
+        "summary": "Проверка на работоспособность сервера и проверка совпадения версии приложения,",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["state"]
+                },
+                "example": {
+                  "state": "Ok"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["message"]
+                },
+                "examples": {
+                  "ErrorDb": {
+                    "summary": "",
+                    "value": {
+                      "message": "Error connecting to DB"
+                    }
+                  },
+                  "ErrorUnknown": {
+                    "summary": "",
+                    "value": {
+                      "message": "Error unknown"
+                    }
+                  },
+                  "ErrorBuildVersion": {
+                    "summary": "",
+                    "value": {
+                      "message": "Error invalid buildVersion"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsProject"
+              },
+              "example": {
+                "buildVersion": "0.1.0"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {},
+    "securitySchemes": {},
+    "schemas": {
+      "SettingsProject": {
+        "title": "",
+        "description": "",
+        "type": "object",
+        "properties": {
+          "buildVersion": {
+            "type": "string"
+          }
+        },
+        "required": ["buildVersion"]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:{port}",
+      "description": "",
+      "variables": {
+        "port": {
+          "default": "3000"
+        }
+      }
+    }
+  ]
+}
