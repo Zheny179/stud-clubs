@@ -1,0 +1,201 @@
+// Стили компонента ForbiddenPage
+.forbidden-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 560px;
+  min-height: 60dvh;
+  padding: var(--space-6) var(--space-3);
+  margin-inline: auto;
+  text-align: center;
+
+  &__code {
+    @include fluid-text(104, 60);
+
+    position: relative;
+    margin-bottom: var(--space-2);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-status-danger, var(--color-accent-primary));
+    letter-spacing: -0.03em;
+    animation:
+      pop-in var(--duration-medium, 0.55s) cubic-bezier(0.22, 1, 0.36, 1) both,
+      float-code 3.8s ease-in-out 0.6s infinite;
+  }
+
+  &__title {
+    @include fluid-text(32, 22);
+
+    margin-bottom: var(--space-3);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    animation: fade-up var(--duration-medium, 0.45s)
+      cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+
+  &__desc {
+    max-width: 46ch;
+    margin-bottom: var(--space-5);
+    color: var(--color-text-secondary, var(--color-text-primary));
+    animation: fade-up var(--duration-medium, 0.45s)
+      cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+  }
+
+  &__role {
+    display: inline-block;
+    padding: 0 var(--space-2);
+    font-weight: 600;
+    color: var(--color-text-primary);
+    background-color: var(--color-bg-elevated);
+    border: var(--border-base);
+    border-radius: var(--border-radius-sm);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    animation: fade-up var(--duration-medium, 0.45s)
+      cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
+  }
+
+  &__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2) var(--space-4);
+    overflow: hidden;
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: 500;
+    color: var(--color-text-primary);
+    text-decoration: none;
+    background-color: var(--color-bg-elevated);
+    border: var(--border-base);
+    border-radius: var(--border-radius-md);
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
+      translate var(--duration-fast) ease;
+
+    &::before {
+      position: absolute;
+      inset: 0;
+      width: 65%;
+      pointer-events: none;
+      content: '';
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        color-mix(in srgb, var(--color-text-primary) 18%, transparent) 50%,
+        transparent 100%
+      );
+      filter: blur(4px);
+      translate: -170% 0;
+      transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @include hover {
+      border-color: var(--color-accent-primary);
+      box-shadow: 0 6px 16px -6px
+        color-mix(in srgb, var(--color-accent-primary) 35%, transparent);
+      translate: 0 -2px;
+
+      &::before {
+        translate: 260% 0;
+      }
+    }
+
+    &:active {
+      box-shadow: none;
+      translate: 0 1px;
+    }
+
+    &:focus-visible {
+      outline: 2px dashed var(--color-accent-primary);
+      outline-offset: 2px;
+    }
+
+    &--primary {
+      background-color: var(--color-action-primary);
+
+      @include hover {
+        background-color: var(--color-action-primary-hover);
+      }
+
+      &:active {
+        background-color: var(--color-action-primary-active);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__code,
+    &__title,
+    &__desc,
+    &__actions {
+      animation: none;
+    }
+
+    &__link {
+      transition: none;
+
+      &::before {
+        display: none;
+      }
+
+      @include hover {
+        translate: none;
+      }
+    }
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    scale: 0.82;
+    translate: 0 18px;
+  }
+
+  70% {
+    opacity: 1;
+    scale: 1.03;
+    translate: 0 -2px;
+  }
+
+  100% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes float-code {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -6px;
+  }
+}
