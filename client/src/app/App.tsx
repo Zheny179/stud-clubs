@@ -13,11 +13,17 @@ import { PublicLayout } from '@/components/layouts/PublicLayout'
 
 /**
  * Формирует массив объектов маршрутов React Router для заданного типа раскладки.
+ * Маршрут catch-all (`*`) всегда размещается последним, чтобы иметь низший приоритет.
  * @param {LayoutId} layoutId - Идентификатор раскладки из реестра маршрутов.
  * @returns {RouteObject[]} Список дочерних маршрутов для выбранной раскладки.
  */
 function getRoutesByLayout(layoutId: LayoutId): RouteObject[] {
-  return ROUTES.filter((route) => route.layout === layoutId).map((route) => {
+  const layoutRoutes = ROUTES.filter((route) => route.layout === layoutId)
+
+  const specificRoutes = layoutRoutes.filter((route) => route.path !== '*')
+  const catchAllRoutes = layoutRoutes.filter((route) => route.path === '*')
+
+  return [...specificRoutes, ...catchAllRoutes].map((route) => {
     const PageComponent = route.component
 
     return {

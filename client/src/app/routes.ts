@@ -3,6 +3,8 @@ import { StubPage } from '@/components/pages/StubPage'
 import type { RouteConfig, RouteId } from './types'
 import { createElement, type ComponentType } from 'react'
 import { matchPath } from 'react-router'
+import { NotFoundPage } from '@/components/pages/NotFoundPage'
+import { ForbiddenPage } from '@/components/pages/ForbiddenPage'
 
 /**
  * Создаёт компонент-заглушку с заданным заголовком для маршрута.
@@ -298,7 +300,7 @@ export const ROUTES: readonly RouteConfig[] = [
     requiredRole: 'GUEST',
     layout: 'public',
     priority: 1,
-    component: createStub('Страница не найдена (404)'),
+    component: NotFoundPage,
   },
   {
     id: 'С-03',
@@ -307,7 +309,7 @@ export const ROUTES: readonly RouteConfig[] = [
     requiredRole: 'GUEST',
     layout: 'public',
     priority: 1,
-    component: createStub('Доступ запрещен (403)'),
+    component: ForbiddenPage,
   },
 ]
 
