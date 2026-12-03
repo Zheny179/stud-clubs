@@ -4,7 +4,7 @@
   &:focus-visible {
     position: fixed !important;
     inset: var(--space-2) auto auto var(--space-2);
-    z-index: 9999;
+    z-index: var(--z-max);
     width: auto !important;
     height: auto !important;
     padding: var(--space-2) var(--space-3) !important;

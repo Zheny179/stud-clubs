@@ -1,25 +1,121 @@
 .button {
+  @include flex-center(true);
+
   padding: 0;
   margin: 0;
+  font-weight: var(--font-weight-medium);
+  color: var(--button-text);
   background-color: transparent;
-  border: none;
+  border: var(--border-width-thin) var(--border-style-solid) transparent;
+  border-radius: var(--button-radius);
+  transition:
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
 
-  &--primary,
-  &--burger-menu {
+  &--size {
+    &-sm {
+      min-height: var(--button-height-sm);
+      padding-inline: var(--space-3);
+      font-size: var(--footer-link-font-size);
+    }
+
+    &-md {
+      min-height: var(--button-height-md);
+      padding-inline: var(--button-padding-x);
+    }
+
+    &-lg {
+      min-height: var(--button-height-lg);
+      padding-inline: var(--space-6);
+    }
+  }
+
+  &--square {
+    padding-inline: 0;
+
+    &.button--sm {
+      @include square(var(--button-height-sm));
+    }
+
+    &.button--md {
+      @include square(var(--button-height-md));
+    }
+
+    &.button--lg {
+      @include square(var(--button-height-lg));
+    }
+  }
+
+  &--primary {
+    // padding: var(--button-padding-y) var(--button-padding-x);
+
+    color: var(--button-text);
+    background-color: var(--button-bg);
+    border-color: var(--color-border-default);
+
+    @include hover {
+      background-color: var(--button-bg-hover);
+    }
+
+    &:active {
+      background-color: var(--button-bg-active);
+    }
+  }
+
+  &--secondary {
     color: var(--color-text-primary);
-    background-color: var(--color-action-primary);
+    background-color: var(--button-bg-secondary);
+    border-color: var(--color-border-default);
+
+    @include hover {
+      background-color: var(--button-bg-secondary-hover);
+      border-color: var(--color-border-strong);
+    }
+
+    &:active {
+      background-color: var(--button-bg-secondary-active);
+    }
+  }
+
+  &--ghost {
+    color: var(--color-text-primary);
+    background-color: var(--button-bg-ghost);
+
+    @include hover {
+      background-color: var(--button-bg-ghost-hover);
+    }
+
+    &:active {
+      background-color: var(--button-bg-ghost-active);
+    }
+  }
+
+  &--danger {
+    color: var(--button-text);
+    background-color: var(--button-bg-danger);
+    border-color: var(--color-border-danger);
+
+    @include hover {
+      background-color: var(--button-bg-danger-hover);
+    }
+
+    &:active {
+      background-color: var(--button-bg-danger-active);
+    }
   }
 
   &--burger-menu,
   &--icon {
-    padding: var(--space-2);
+    padding: var(--button-padding-y);
     border-radius: 50%;
 
     .button__icon {
       @include fluid-text(36, 20);
 
       @include mobile {
-        @include fluid-text(48, 30);
+        @include fluid-text(48, 32);
       }
     }
   }
@@ -28,23 +124,21 @@
   &--icon-filled {
     @include flex-center(true);
 
-    border: var(--border-base);
-  }
-
-  &--primary {
-    padding: var(--space-2) var(--button-padding-x);
-    border-radius: var(--border-radius-lg);
+    border: var(--button-border);
   }
 
   &--burger-menu {
     @include flex-center(true);
 
+    color: var(--button-text);
+    background-color: var(--button-bg);
+
     @include hover {
-      background-color: var(--color-action-primary-hover);
+      background-color: var(--button-bg-hover);
     }
 
     &:active {
-      background-color: var(--color-action-primary-active);
+      background-color: var(--button-bg-active);
     }
   }
 
@@ -53,10 +147,26 @@
   }
 
   &--icon-filled {
-    padding: 2px;
-    color: var(--color-text-on-action);
+    padding: var(--space-1);
+    color: var(--button-text);
     background-color: var(--color-action-soft);
-    border-radius: var(--border-radius-md);
+    border-radius: var(--button-radius);
+  }
+
+  &__spinner {
+    --color-accent-primary: currentcolor;
+  }
+
+  &.is-error {
+    border-color: var(--color-border-danger);
+    box-shadow: 0 0 0 var(--border-width-thin) var(--color-border-danger);
+  }
+
+  &.is-loading {
+    display: inline-flex;
+    gap: var(--space-2);
+    cursor: wait;
+    opacity: 0.85;
   }
 
   &.is-disabled {

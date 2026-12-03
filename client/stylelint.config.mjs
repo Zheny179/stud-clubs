@@ -50,7 +50,32 @@ export default {
         ignorePseudoClasses: ['global'],
       },
     ],
+
+    // ДИ-01: запрет числовых значений размеров/отступов/радиусов без дизайн-токенов (исключения: 0, 1px, %, 1em, 100dvh/vw)
+    'declaration-property-value-disallowed-list': [
+      {
+        '/^(padding|margin|gap|row-gap|column-gap|inset|top|right|bottom|left|width|min-width|max-width|height|min-height|max-height|border-radius|font-size|outline-offset|border-width)$/':
+          [
+            '/(?<!var\\(--[\\w-]+,\\s*)(?:^|\\s)(?!0(?:\\s|$)|1px(?:\\s|$)|1em(?:\\s|$)|100(?:vh|vw|dvh|dvw)(?:\\s|$)|-?\\d+(?:\\.\\d+)?%(?:\\s|$))-?\\d+(?:\\.\\d+)?(?:px|rem|em|vw|vh|dvh|dvw|ch|ex)(?:\\s|$)/',
+          ],
+      },
+      {
+        severity: 'error',
+        message:
+          'Магические числа запрещены (ДИ-01). Используйте дизайн-токены var(--...) (разрешены только 0, 1px и %)',
+      },
+    ],
   },
+
+  // В папках определения токенов и хелперов разрешены базовые значения
+  overrides: [
+    {
+      files: ['**/tokens/**/*.scss', '**/helpers/**/*.scss'],
+      rules: {
+        'declaration-property-value-disallowed-list': null,
+      },
+    },
+  ],
 
   // Исключаемые папки
   ignoreFiles: ['node_modules/**/*', 'dist/**/*'],
