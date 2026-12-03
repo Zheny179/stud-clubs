@@ -1,4 +1,3 @@
-
 export interface ClubRepository {
-  findById: (id: string) => string;
+  findById: (id: string) => string
 }
