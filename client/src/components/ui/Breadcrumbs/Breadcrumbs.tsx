@@ -1,47 +1,67 @@
-import styles from './Breadcrumbs.module.scss'
+import {
+  useBreadcrumbs,
+  type UseBreadcrumbsOptions,
+} from '@hooks/useBreadcrumbs'
 import clsx from 'clsx'
 import { Fragment } from 'react'
 import { Link } from 'react-router'
+import styles from './Breadcrumbs.module.scss'
 
 export interface BreadcrumbItem {
   label: string
   to?: string | undefined
 }
 
-export interface BreadcrumbsProps {
-  items: readonly BreadcrumbItem[]
+export interface BreadcrumbsProps extends UseBreadcrumbsOptions {
+  /**
+   * Явный список шагов навигации. Если не передан, цепочка вычисляется автоматически через `useBreadcrumbs()`.
+   */
+  items?: readonly BreadcrumbItem[] | undefined
+  /**
+   * Доступное имя навигационного блока для скринридеров.
+   * @default 'Хлебные крошки'
+   */
   ariaLabel?: string | undefined
+  /**
+   * Символ-разделитель между пунктами.
+   * @default '/'
+   */
   separator?: string | undefined
+  /**
+   * Скрывать ли цепочку, если она состоит из одного элемента (корневая страница).
+   * @default true
+   */
+  hideOnRoot?: boolean | undefined
   className?: string | undefined
 }
 
 /**
  * Навигационная цепочка «хлебных крошек» (требование НМ-03).
- * Рендерит семантический `<nav>` со списком `<ol>`, ссылками для промежуточных шагов
- * и `aria-current="page"` для текущей страницы.
+ * Поддерживает как ручную передачу шагов (`items`), так и автоматическое построение
+ * по текущему маршруту и реестру `ROUTES` через `useBreadcrumbs()`.
+ * Рендерит семантический `<nav>` со списком `<ol>`, ссылками для промежуточных шагов,
+ * разделителем (`aria-hidden="true"`) и `aria-current="page"` для текущей страницы.
  * @param {BreadcrumbsProps} props - Параметры компонента.
- * @param {BreadcrumbItem[]} props.items - Упорядоченный массив шагов навигации (от корня до текущей страницы).
- * @param {string} [props.ariaLabel] - Доступное имя навигационного блока для скринридеров.
- * @param {string} [props.separator] - Символ-разделитель между пунктами.
- * @param {string} [props.className] - Дополнительный CSS-класс.
+ * @returns {JSX.Element | null} Отрисованная навигационная цепочка или `null`, если элементов недостаточно.
  * @example
- * <Breadcrumbs
- *   items={[
- *     { label: 'Главная', to: '/' },
- *     { label: 'Каталог', to: '/clubs' },
- *     { label: 'Киберспортивный клуб' },
- *   ]}
- * />
+ * <Breadcrumbs />
+ * <Breadcrumbs currentLabel="Киберспортивный клуб" />
  */
 function Breadcrumbs(props: BreadcrumbsProps) {
   const {
-    items,
+    items: itemsProp,
+    currentLabel,
+    includeHome,
     ariaLabel = 'Хлебные крошки',
     separator = '/',
+    hideOnRoot = true,
     className,
   } = props
 
-  if (items.length === 0) {
+  const autoItems = useBreadcrumbs({ currentLabel, includeHome })
+  const items = itemsProp ?? autoItems
+
+  if (items.length === 0 || (hideOnRoot && items.length <= 1)) {
     return null
   }
 
