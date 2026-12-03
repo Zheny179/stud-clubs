@@ -1,0 +1,21 @@
+// Стили компонента IconButton
+.icon-button {
+  flex-shrink: 0;
+  padding: 0;
+
+  &--size-sm {
+    @include square(var(--button-height-sm));
+  }
+
+  &--size-md {
+    @include square(var(--button-height-md));
+  }
+
+  &--size-lg {
+    @include square(var(--button-height-lg));
+  }
+
+  &--round {
+    border-radius: 50%;
+  }
+}

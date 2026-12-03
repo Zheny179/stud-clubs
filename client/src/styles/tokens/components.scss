@@ -75,4 +75,22 @@
   --sidenav-mobile-max-width: 85vw;
   --service-page-min-height: 60dvh;
   --service-page-desc-max-width: 45ch;
+  --spinner-size-sm: 16px;
+  --spinner-size-md: 24px;
+  --spinner-size-lg: 36px;
+  --button-height-lg: var(--space-12);
+  --button-bg-ghost: transparent;
+  --button-bg-ghost-hover: var(--color-action-secondary);
+  --button-bg-ghost-active: var(--color-action-secondary-hover);
+  --button-bg-danger: var(--color-status-danger);
+  --button-bg-danger-hover: color-mix(
+    in srgb,
+    var(--color-status-danger) 85%,
+    var(--color-text-primary)
+  );
+  --button-bg-danger-active: color-mix(
+    in srgb,
+    var(--color-status-danger) 75%,
+    var(--color-bg-page)
+  );
 }
