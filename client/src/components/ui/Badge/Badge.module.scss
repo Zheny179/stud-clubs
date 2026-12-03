@@ -1,0 +1,85 @@
+// Стили компонента Badge
+.badge {
+  display: inline-flex;
+  column-gap: var(--space-1);
+  align-items: center;
+  max-width: 100%;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  border: var(--border-width-thin) var(--border-style-solid) transparent;
+  border-radius: var(--border-radius-full);
+
+  &--sm {
+    min-height: var(--badge-height-sm);
+    padding-inline: var(--space-2);
+    font-size: var(--footer-meta-font-size);
+  }
+
+  &--md {
+    min-height: var(--badge-height-md);
+    padding-inline: var(--space-3);
+    font-size: var(--footer-link-font-size);
+  }
+
+  &__dot {
+    @include square(var(--badge-dot-size));
+
+    flex-shrink: 0;
+    background-color: currentcolor;
+    border-radius: 50%;
+  }
+
+  &__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &--neutral {
+    color: var(--color-text-secondary);
+    background-color: var(--color-bg-surface);
+    border-color: var(--color-border-default);
+  }
+
+  &--accent {
+    color: var(--color-accent-primary);
+    background-color: var(--color-action-soft);
+    border-color: var(--color-border-strong);
+  }
+
+  &--success {
+    color: var(--color-status-success);
+    background-color: var(--color-status-success-bg);
+    border-color: color-mix(
+      in srgb,
+      var(--color-status-success) 35%,
+      transparent
+    );
+  }
+
+  &--warning {
+    color: var(--color-status-warning);
+    background-color: var(--color-status-warning-bg);
+    border-color: color-mix(
+      in srgb,
+      var(--color-status-warning) 35%,
+      transparent
+    );
+  }
+
+  &--danger {
+    color: var(--color-status-danger-light);
+    background-color: var(--color-status-danger-bg);
+    border-color: color-mix(
+      in srgb,
+      var(--color-status-danger-light) 35%,
+      transparent
+    );
+  }
+
+  &--info {
+    color: var(--color-status-info);
+    background-color: var(--color-status-info-bg);
+    border-color: color-mix(in srgb, var(--color-status-info) 35%, transparent);
+  }
+}
