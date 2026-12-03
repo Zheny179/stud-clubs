@@ -1,4 +1,5 @@
 import styles from './TextArea.module.scss'
+import { Spinner } from '@components/ui/Spinner'
 import clsx from 'clsx'
 import {
   useId,
@@ -40,20 +41,12 @@ export interface TextAreaProps extends Omit<
  * @param {number} [props.rows] - Начальное количество видимых строк текста.
  * @param {boolean} [props.required] - Отмечает поле как обязательное (добавляет визуальный индикатор `*`).
  * @param {boolean} [props.isDisabled] - Блокирует поле ввода.
- * @param {boolean} [props.isLoading] - Переводит поле в состояние загрузки с индикатором (`aria-busy="true"`) и блокирует ввод.
+ * @param {boolean} [props.isLoading] - Переводит поле в состояние загрузки со спиннером (`aria-busy="true"`) и блокирует ввод.
  * @param {boolean} [props.showCounter] - Отображает счётчик введённых символов (`текущая длина / maxLength`, требует заданного `maxLength`).
  * @param {boolean} [props.isLabelHidden] - Визуально скрывает `<label>`, оставляя его доступным для скринридеров.
  * @param {string} [props.className] - Дополнительный CSS-класс для корневого контейнера.
  * @param {string} [props.textareaClassName] - Дополнительный CSS-класс для элемента `<textarea>`.
  * @param {(event: ChangeEvent<HTMLTextAreaElement>) => void} [props.onChange] - Обработчик изменения значения.
- * @example
- * <TextArea
- *   label="Описание деятельности"
- *   placeholder="Расскажите о планах и мероприятиях клуба..."
- *   maxLength={500}
- *   showCounter
- *   rows={5}
- * />
  */
 function TextArea(props: TextAreaProps) {
   const {
@@ -155,9 +148,9 @@ function TextArea(props: TextAreaProps) {
         />
 
         {isLoading && (
-          <span
-            className={styles['text-area__loader']}
-            aria-hidden="true"
+          <Spinner
+            size="sm"
+            className={styles['text-area__spinner']}
           />
         )}
       </div>

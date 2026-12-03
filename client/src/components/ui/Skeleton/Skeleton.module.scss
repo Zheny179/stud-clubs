@@ -1,0 +1,63 @@
+// Стили компонента Skeleton
+.skeleton-group {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-2);
+  width: 100%;
+}
+
+.skeleton {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background-color: var(--color-bg-surface);
+  border-radius: var(--border-radius-sm);
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in srgb, var(--color-text-primary) 8%, transparent) 50%,
+      transparent 100%
+    );
+    translate: -100% 0;
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+
+  &--text {
+    width: 100%;
+    height: var(--skeleton-text-height);
+  }
+
+  &--short {
+    width: 65%;
+  }
+
+  &--rect {
+    width: 100%;
+    height: var(--skeleton-rect-height);
+    border-radius: var(--card-radius);
+  }
+
+  &--circle {
+    @include square(var(--space-12));
+
+    flex-shrink: 0;
+    border-radius: var(--border-radius-full);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    translate: 100% 0;
+  }
+}

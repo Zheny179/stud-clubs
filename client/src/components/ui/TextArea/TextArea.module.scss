@@ -69,18 +69,10 @@
     }
   }
 
-  &__loader {
-    @include square(var(--space-4));
-
+  &__spinner {
     position: absolute;
     top: var(--space-2);
     right: var(--space-2);
-    flex-shrink: 0;
-    border: var(--border-width-medium) var(--border-style-solid)
-      color-mix(in srgb, var(--color-accent-primary) 25%, transparent);
-    border-top-color: var(--color-accent-primary);
-    border-radius: 50%;
-    animation: text-area-spin var(--duration-slower) linear infinite;
   }
 
   &__footer {
@@ -135,17 +127,5 @@
     .text-area__control {
       @include disabled;
     }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &__loader {
-      animation-duration: 1.5s;
-    }
-  }
-}
-
-@keyframes text-area-spin {
-  to {
-    rotate: 360deg;
   }
 }

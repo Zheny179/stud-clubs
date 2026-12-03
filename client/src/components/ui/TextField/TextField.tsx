@@ -1,5 +1,6 @@
-import { Icon } from '@components/ui/Icon'
 import styles from './TextField.module.scss'
+import { Icon } from '@components/ui/Icon'
+import { Spinner } from '@components/ui/Spinner'
 import clsx from 'clsx'
 import {
   useId,
@@ -44,7 +45,7 @@ export interface TextFieldProps extends Omit<
  * @param {number} [props.maxLength] - Максимально допустимое количество символов.
  * @param {boolean} [props.required] - Отмечает поле как обязательное (добавляет визуальный индикатор `*`).
  * @param {boolean} [props.isDisabled] - Блокирует поле ввода.
- * @param {boolean} [props.isLoading] - Переводит поле в состояние загрузки с индикатором (`aria-busy="true"`) и блокирует ввод.
+ * @param {boolean} [props.isLoading] - Переводит поле в состояние загрузки со спиннером (`aria-busy="true"`) и блокирует ввод.
  * @param {boolean} [props.showCounter] - Отображает счётчик введённых символов (`текущая длина / maxLength`, требует заданного `maxLength`).
  * @param {boolean} [props.isLabelHidden] - Визуально скрывает `<label>`, оставляя его доступным для скринридеров.
  * @param {ReactElement<SVGProps<SVGSVGElement>>} [props.leadingIcon] - Иконка слева внутри поля ввода.
@@ -52,14 +53,6 @@ export interface TextFieldProps extends Omit<
  * @param {string} [props.className] - Дополнительный CSS-класс для корневого контейнера.
  * @param {string} [props.inputClassName] - Дополнительный CSS-класс для элемента `<input>`.
  * @param {(event: ChangeEvent<HTMLInputElement>) => void} [props.onChange] - Обработчик изменения значения.
- * @example
- * <TextField
- *   label="Название объединения"
- *   placeholder="Введите название..."
- *   maxLength={80}
- *   showCounter
- *   required
- * />
  */
 function TextField(props: TextFieldProps) {
   const {
@@ -165,10 +158,7 @@ function TextField(props: TextFieldProps) {
         />
 
         {isLoading ? (
-          <span
-            className={styles['text-field__loader']}
-            aria-hidden="true"
-          />
+          <Spinner size="sm" />
         ) : (
           trailingIcon && (
             <Icon className={styles['text-field__icon']}>{trailingIcon}</Icon>
