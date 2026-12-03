@@ -9,8 +9,8 @@
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
     "paths": {
-      "@/*": ["./src/*"],
-      "@/components*": ["./src/components/*"]
+      "@components/*": ["./src/components/*"],
+      "@/*": ["./src/*"]
     },
 
     "exactOptionalPropertyTypes": true,
