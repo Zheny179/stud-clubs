@@ -1,0 +1,131 @@
+// Стили компонента TextArea
+.text-area {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-1);
+  width: 100%;
+
+  &__label {
+    display: inline-flex;
+    column-gap: var(--space-1);
+    align-items: center;
+    font-size: var(--footer-link-font-size);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+
+    &--hidden {
+      @include visually-hidden;
+    }
+  }
+
+  &__required {
+    color: var(--color-text-danger);
+  }
+
+  &__control {
+    position: relative;
+    display: flex;
+    width: 100%;
+    background-color: var(--textfield-bg);
+    border: var(--textfield-border);
+    border-radius: var(--textfield-radius);
+    transition:
+      border-color var(--duration-fast) ease,
+      background-color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease;
+
+    @include hover {
+      border-color: var(--textfield-border-hover);
+    }
+
+    &:active {
+      border-color: var(--textfield-border-focus);
+    }
+
+    &:focus-within {
+      outline: var(--border-focus);
+      outline-offset: var(--border-width-medium);
+      border-color: var(--textfield-border-focus);
+    }
+  }
+
+  &__input {
+    width: 100%;
+    min-height: var(--textarea-min-height);
+    padding: var(--textfield-padding-y) var(--textfield-padding-x);
+    font-family: inherit;
+    color: var(--textfield-text);
+    resize: vertical;
+    outline: none;
+    background-color: transparent;
+    border: none;
+
+    &::placeholder {
+      color: var(--textfield-placeholder);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &__spinner {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+  }
+
+  &__footer {
+    display: flex;
+    column-gap: var(--space-3);
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    row-gap: var(--space-1);
+    min-width: 0;
+  }
+
+  &__error {
+    margin: 0;
+    font-size: var(--footer-link-font-size);
+    color: var(--color-text-danger);
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: var(--footer-link-font-size);
+    color: var(--color-text-muted);
+  }
+
+  &__counter {
+    flex-shrink: 0;
+    font-size: var(--footer-link-font-size);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-muted);
+  }
+
+  &.is-error {
+    .text-area__control {
+      border-color: var(--textfield-border-error);
+    }
+  }
+
+  &.is-loading {
+    .text-area__control {
+      cursor: wait;
+      opacity: 0.85;
+    }
+  }
+
+  &.is-disabled {
+    .text-area__label,
+    .text-area__control {
+      @include disabled;
+    }
+  }
+}

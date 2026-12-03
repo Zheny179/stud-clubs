@@ -1,0 +1,44 @@
+// Стили компонента Spinner
+.spinner {
+  @include flex-center(true);
+
+  flex-shrink: 0;
+
+  &--sm {
+    @include square(var(--spinner-size-sm));
+  }
+
+  &--md {
+    @include square(var(--spinner-size-md));
+  }
+
+  &--lg {
+    @include square(var(--spinner-size-lg));
+  }
+
+  &__circle {
+    @include square(100%);
+
+    border: var(--border-width-medium) var(--border-style-solid)
+      color-mix(in srgb, currentcolor 25%, transparent);
+    border-top-color: var(--color-accent-primary);
+    border-radius: 50%;
+    animation: spinner-rotate var(--duration-slower) linear infinite;
+  }
+
+  &__sr-only {
+    @include visually-hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__circle {
+      animation-duration: 1.5s;
+    }
+  }
+}
+
+@keyframes spinner-rotate {
+  to {
+    rotate: 360deg;
+  }
+}
