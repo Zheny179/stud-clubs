@@ -5,5 +5,5 @@ interface SettingsProject {
 // TODO: временное решение создание таблицы с метаданными
 export interface SettingsProjectRepo {
   read(): Promise<SettingsProject | null>
-  upsert(version: string): Promise<void>
+  upsert(buildVersion: string): Promise<void>
 }
