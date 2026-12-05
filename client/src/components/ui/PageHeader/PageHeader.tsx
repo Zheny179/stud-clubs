@@ -1,24 +1,42 @@
 import styles from './PageHeader.module.scss'
 import clsx from 'clsx'
 import type { ReactNode } from 'react'
+import { Breadcrumbs } from '@components/ui/Breadcrumbs'
 
 export interface PageHeaderProps {
+  /**
+   * Главный заголовок страницы (`<h1>`).
+   */
   title: string
+  /**
+   * Поясняющий подзаголовок или описание раздела.
+   */
   description?: string | undefined
+  /**
+   * Явный слот для навигационной цепочки. Если не передан и `showBreadcrumbs = true`,
+   * цепочка строится автоматически через `<Breadcrumbs />`.
+   */
   breadcrumbs?: ReactNode | undefined
+  /**
+   * Показывать ли автоматическую навигационную цепочку `Breadcrumbs` на вложенных маршрутах.
+   * @default true
+   */
+  showBreadcrumbs?: boolean | undefined
+  /**
+   * Переопределение названия последнего элемента автоматических хлебных крошек.
+   */
+  breadcrumbCurrentLabel?: string | undefined
+  /**
+   * Слот справа для кнопок целевых действий страницы.
+   */
   actions?: ReactNode | undefined
   className?: string | undefined
 }
 
 /**
  * Верхний заголовок страницы с главным `<h1>`, опциональным описанием,
- * слотом для навигационной цепочки (Breadcrumbs) и слотом для кнопок действий.
+ * навигационной цепочкой (Breadcrumbs) и слотом для кнопок действий.
  * @param {PageHeaderProps} props - Параметры компонента.
- * @param {string} props.title - Главный заголовок страницы (`<h1>`).
- * @param {string} [props.description] - Поясняющий подзаголовок или описание раздела.
- * @param {ReactNode} [props.breadcrumbs] - Слот над заголовком для компонента `Breadcrumbs`.
- * @param {ReactNode} [props.actions] - Слот справа для кнопок целевых действий страницы.
- * @param {string} [props.className] - Дополнительный CSS-класс.
  * @example
  * <PageHeader
  *   title="Каталог объединений"
@@ -27,13 +45,26 @@ export interface PageHeaderProps {
  * />
  */
 function PageHeader(props: PageHeaderProps) {
-  const { title, description, breadcrumbs, actions, className } = props
+  const {
+    title,
+    description,
+    breadcrumbs,
+    showBreadcrumbs = true,
+    breadcrumbCurrentLabel,
+    actions,
+    className,
+  } = props
+
+  const resolvedBreadcrumbs =
+    breadcrumbs !== undefined ? (
+      breadcrumbs
+    ) : showBreadcrumbs ? (
+      <Breadcrumbs currentLabel={breadcrumbCurrentLabel ?? title} />
+    ) : null
 
   return (
     <header className={clsx(styles['page-header'], className)}>
-      {breadcrumbs && (
-        <div className={styles['page-header__breadcrumbs']}>{breadcrumbs}</div>
-      )}
+      {resolvedBreadcrumbs}
 
       <div className={styles['page-header__main']}>
         <div className={styles['page-header__content']}>
