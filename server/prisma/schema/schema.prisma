@@ -13,7 +13,9 @@ datasource db {
 }
 
 model SettingsProject {
-  buildVersion String @id
+  id           Int      @id @default(1)
+  buildVersion String   @map("build_version")
+  updatedAt    DateTime @updatedAt @map("updated_at")
 
-  @@map("settingsProject")
+  @@map("settings_project")
 }
