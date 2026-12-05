@@ -1,14 +1,10 @@
 import type { CheckHealthInput } from './check-health.input.js'
 import type { CheckHealthOutput } from './check-health.output.js'
 import type { SettingsProjectRepo } from '../ports/SettingsProject.repo.js'
+import { SettingsProject } from '../../entities/SettingsProject.js'
 import { BuildVersionInvalidError } from '../errors/BuildVersionInvalidError.js'
 import { SettingsNotFoundError } from '../errors/SettingsNotFoundError.js'
 import { DatabaseUnavailableError } from '../errors/DatabaseUnavailableError.js'
-
-// TODO: сделать полноченное подключение
-interface SettingsProject {
-  buildVersion: string
-}
 
 /** */
 export class CheckHealthUseCase {
