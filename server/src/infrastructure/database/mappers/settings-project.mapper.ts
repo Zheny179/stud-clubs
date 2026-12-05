@@ -6,9 +6,9 @@ import { SettingsProject } from '../../../entities/SettingsProject.js'
  * @param row SettingsProject
  */
 export const toSettingsProject = (row: SettingsProjectRow): SettingsProject => {
-  return  SettingsProject.restore({
+  return SettingsProject.restore({
     id: row.id.toString(),
     buildVersion: row.buildVersion,
-    updatedAt: row.updatedAt
+    updatedAt: row.updatedAt,
   })
 }

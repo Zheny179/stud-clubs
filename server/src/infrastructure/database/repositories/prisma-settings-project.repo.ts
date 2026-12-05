@@ -1,7 +1,5 @@
 import { PrismaClient } from '@prisma/client/extension'
-import type {
-  SettingsProjectRepo
-} from '../../../use-cases/ports/SettingsProject.repo.js'
+import type { SettingsProjectRepo } from '../../../use-cases/ports/SettingsProject.repo.js'
 import { SettingsProject } from '../../../entities/SettingsProject.js'
 import { toSettingsProject } from '../mappers/settings-project.mapper.js'
 
@@ -36,5 +34,3 @@ export class PrismaSettingsProjectRepo implements SettingsProjectRepo {
     })
   }
 }
-
-
