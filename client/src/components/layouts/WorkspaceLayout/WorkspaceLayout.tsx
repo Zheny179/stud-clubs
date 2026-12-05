@@ -1,5 +1,10 @@
+import { getRouteByPath } from '@/app/routes'
+import { SkipLink } from '@/components/ui/SkipLink'
 import { SideNav, type SideNavItem } from '@/components/widgets/SideNav'
-import styles from './WorkspaceLayout.module.scss'
+import { TopBar } from '@/components/widgets/TopBar'
+import { PageHeader } from '@components/ui/PageHeader'
+import { useDocumentTitle } from '@hooks/useDocumentTitle'
+import { PageHeaderProvider, usePageHeaderConfig } from '@hooks/usePageHeader'
 import {
   Building2,
   FileSpreadsheet,
@@ -14,10 +19,9 @@ import {
   UserCheck,
   Users,
 } from 'lucide-react'
-import { Outlet, useLocation } from 'react-router'
 import { useCallback, useEffect, useState } from 'react'
-import { SkipLink } from '@/components/ui/SkipLink'
-import { TopBar } from '@/components/widgets/TopBar'
+import { Outlet, useLocation } from 'react-router'
+import styles from './WorkspaceLayout.module.scss'
 
 const LEADER_NAV_ITEMS: readonly SideNavItem[] = [
   {
@@ -103,12 +107,18 @@ const ADMIN_NAV_ITEMS: readonly SideNavItem[] = [
 ]
 
 /**
- * Раскладка рабочих зон руководителя (/lead/*) и администратора (/admin/*)
- * с фиксированной боковой панелью 264 px и компактной плотностью (ДИ-10)
+ * Внутреннее содержимое раскладки рабочих зон руководителя (/lead/*) и администратора (/admin/*),
+ * подписанное на контекст `PageHeaderProvider` (ДИ-10, НМ-02, НМ-03).
+ * @returns {JSX.Element} Отрисованная рабочая раскладка.
  */
-function WorkspaceLayout() {
+function WorkspaceLayoutContent() {
   const { pathname } = useLocation()
+  const activeRoute = getRouteByPath(pathname)
+  const headerConfig = usePageHeaderConfig()
   const [isSideNavOpen, setIsSideNavOpen] = useState(false)
+
+  const resolvedTitle = headerConfig.title ?? activeRoute?.title
+  useDocumentTitle(resolvedTitle)
 
   const isAdminZone = pathname.startsWith('/admin')
   const navItems = isAdminZone ? ADMIN_NAV_ITEMS : LEADER_NAV_ITEMS
@@ -193,6 +203,16 @@ function WorkspaceLayout() {
           className={styles['workspace-layout__content']}
           tabIndex={-1}
         >
+          {!headerConfig.hidden && resolvedTitle && (
+            <PageHeader
+              title={resolvedTitle}
+              description={headerConfig.description}
+              actions={headerConfig.actions}
+              breadcrumbs={headerConfig.breadcrumbs}
+              showBreadcrumbs={headerConfig.showBreadcrumbs}
+              breadcrumbCurrentLabel={headerConfig.breadcrumbCurrentLabel}
+            />
+          )}
           <Outlet />
         </main>
       </div>
@@ -204,6 +224,19 @@ function WorkspaceLayout() {
         aria-atomic="true"
       />
     </div>
+  )
+}
+
+/**
+ * Раскладка рабочих зон руководителя (/lead/*) и администратора (/admin/*)
+ * с фиксированной боковой панелью 264 px и компактной плотностью (ДИ-10).
+ * @returns {JSX.Element} Раскладка, обёрнутая в `PageHeaderProvider`.
+ */
+function WorkspaceLayout() {
+  return (
+    <PageHeaderProvider>
+      <WorkspaceLayoutContent />
+    </PageHeaderProvider>
   )
 }
 
