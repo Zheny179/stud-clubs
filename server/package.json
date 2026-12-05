@@ -9,7 +9,11 @@
     "typecheck": "tsc",
     "build": "pnpm tsc",
     "start": "pnpm node ./dist/main/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "db:dev": "prisma dev",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:init": "prisma migrate dev --name init",
+    "db:studio": "prisma studio"
   },
   "author": "Nik-git-C",
   "license": "MIT",
@@ -17,15 +21,16 @@
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
-    "dotenv": "18.0.10",
+    "@studclubs/shared": "workspace:*",
     "express": "4.21.2",
-    "pg": "8.23.1",
-    "@studclubs/shared": "workspace:*"
+    "pg": "8.23.1"
   },
   "devDependencies": {
+    "@prisma/language-server": "31.13.0",
     "@types/express": "5.0.6",
     "@types/node": "24.19.2",
     "@types/pg": "8.23.1",
+    "dotenv": "18.0.10",
     "prisma": "7.10.1",
     "tsx": "4.23.15",
     "typescript": "~6.0.3"
