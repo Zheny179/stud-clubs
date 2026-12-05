@@ -9,6 +9,7 @@
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
     "paths": {
+      "@hooks/*": ["./src/hooks/*"],
       "@components/*": ["./src/components/*"],
       "@/*": ["./src/*"]
     },
