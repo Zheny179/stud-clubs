@@ -7,7 +7,8 @@ import { SettingsNotFoundError } from '../../use-cases/errors/SettingsNotFoundEr
 export const errorHandler: ErrorRequestHandler = (
   error,
   _req,
-  res: Response
+  res: Response,
+  _next
 ) => {
   if (error instanceof ZodError) {
     res.status(400).json({ message: 'Error invalid request body' })
@@ -23,7 +24,9 @@ export const errorHandler: ErrorRequestHandler = (
   console.error(error)
 
   if (error instanceof DatabaseUnavailableError) {
-    res.status(500).json({ message: 'Error connecting to DB' })
+    res
+      .status(500)
+      .json({ message: `Error connecting to DB, { cause: ${error} }` })
     return
   }
 
@@ -33,4 +36,5 @@ export const errorHandler: ErrorRequestHandler = (
   }
 
   res.status(500).json({ message: 'Error unknown' })
+  _next()
 }
