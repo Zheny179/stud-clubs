@@ -28,7 +28,9 @@
     "typecheck": "pnpm -r typecheck",
     "typecheck:client": "pnpm --filter client typecheck",
     "typecheck:shared": "pnpm --filter shared typecheck",
-    "typecheck:server": "pnpm --filter server typecheck"
+    "typecheck:server": "pnpm --filter server typecheck",
+    "dc:run": "docker compose up -d",
+    "dc:stop": "docker compose down"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

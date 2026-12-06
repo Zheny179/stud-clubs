@@ -16,7 +16,7 @@ export class PrismaSettingsProjectRepo implements SettingsProjectRepo {
 
   /** Возращяет настройки проекта */
   public async read(): Promise<SettingsProject | null> {
-    const row = await this.db.findUnique({
+    const row = await this.db.settingsProject.findUnique({
       where: { id: SINGLETON_ID },
     })
     return row === null ? null : toSettingsProject(row)
