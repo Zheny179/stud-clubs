@@ -42,7 +42,7 @@ app.use(express.static(STATIC_PATH))
 app.use('/api', createHealthRouter(checkHealth))
 app.use(errorHandler)
 
-app.get('*', (_req, res) => {
+app.get('*', limiter, (_req, res) => {
   res.sendFile('index.html', { root: STATIC_PATH })
 })
 
