@@ -8,6 +8,7 @@ import { createHealthRouter } from '../presentation/http/health.controller.js'
 import { errorHandler } from '../presentation/http/error-handler.js'
 import path from 'node:path'
 import rateLimit from 'express-rate-limit'
+import cors from 'cors'
 
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 минут
@@ -35,6 +36,7 @@ const settingsRepo = new PrismaSettingsProjectRepo(prisma)
 const checkHealth = new CheckHealthUseCase(settingsRepo)
 
 const app = express()
+app.use(cors({}))
 app.use(express.json())
 app.use('/api', limiter)
 app.use(express.static(STATIC_PATH))
