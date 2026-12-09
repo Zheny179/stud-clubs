@@ -54,8 +54,8 @@ model Student {
   groupName      String        @map("group_name")
   course         Int
   specialtyCode  String        @map("specialty_code")
-  email          String?
-  phone          String
+  email          String
+  phone          String?
   enrolledAt     DateTime      @map("enrolled_at") @db.Date
   studyStatus    StudentStatus @default(ENROLLED) @map("study_status")
   graduationYear Int?          @map("graduation_year")
