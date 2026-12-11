@@ -23,7 +23,7 @@ async function main(): Promise<void> {
   }
   const passwordHash = await bcrypt.hash(PASSWORD_SEED, 10)
 
-  // ============= Категории (справочник) =============
+  // ============= Категории =============
   console.log('Создание категорий...')
 
   const categories = await Promise.all([
@@ -170,7 +170,6 @@ async function main(): Promise<void> {
   console.log('Создание обучающихся...')
 
   const students = await Promise.all([
-    // Иванов Иван — будет студентом с ролью STUDENT
     prisma.student.upsert({
       where: { id: '3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77' },
       update: {},
@@ -188,7 +187,7 @@ async function main(): Promise<void> {
         studyStatus: 'ENROLLED',
       },
     }),
-    // Петров Пётр — будет руководителем-студентом
+    // руководитель-студентом
     prisma.student.upsert({
       where: { id: '4a2b9d3f-8c52-4e69-ab1f-3d7a9e2c5f88' },
       update: {},
@@ -472,7 +471,7 @@ async function main(): Promise<void> {
         isAdmin: true,
       },
     }),
-    // Руководитель-сотрудник (Петрова М.С.)
+    // Руководитель-сотрудник
     prisma.employee.upsert({
       where: { id: '8b2d4e11-0c93-4a7f-b5e2-91d3a6f0c845' },
       update: {},
@@ -513,7 +512,7 @@ async function main(): Promise<void> {
   console.log('Создание назначений руководителей...')
 
   await Promise.all([
-    // Петрова М.С. — руководитель клуба "Робототехника"
+    // руководитель клуба "Робототехника"
     prisma.leaderAssignment.upsert({
       where: { id: '0a82ec67-3b95-4d28-af46-1c6e5a7b9d30' },
       update: {},
@@ -525,7 +524,7 @@ async function main(): Promise<void> {
         grantedByEmployeeId: employeeAdmin.id,
       },
     }),
-    // Петров П.П. (студент) — руководитель клуба "Программирование"
+    // руководитель клуба "Программирование"
     prisma.leaderAssignment.upsert({
       where: { id: '1b93fd79-5d17-4f50-d279-4f9b8c0e2a63' },
       update: {},

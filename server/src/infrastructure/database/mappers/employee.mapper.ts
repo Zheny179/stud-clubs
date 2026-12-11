@@ -3,9 +3,9 @@ import type { EmployeeRecord } from '../../../use-cases/ports/account.repo.js'
 
 /**
  * Собирает полное имя из раздельных полей
- * @param lastName заглушка
- * @param firstName заглушка
- * @param patronymic заглушка
+ * @param lastName фамилия
+ * @param firstName Имя
+ * @param patronymic Отчество
  */
 const buildFullName = (
   lastName: string,

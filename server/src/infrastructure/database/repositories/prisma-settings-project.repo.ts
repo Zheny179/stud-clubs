@@ -9,7 +9,7 @@ const SINGLETON_ID = 1
 /** Реализация SettingsProjectRepo */
 export class PrismaSettingsProjectRepo implements SettingsProjectRepo {
   /**
-   * заглушка
+   * конструктор
    * @param db PrismaClient
    */
   constructor(private readonly db: PrismaClient) {}

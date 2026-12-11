@@ -30,7 +30,7 @@ export const createAuthMiddleware =
           accountId = account.id
         }
       } catch {
-        // Токен недействителен — остаёмся гостем
+        // Токен недействителен — гость
       }
 
       req.accountId = accountId

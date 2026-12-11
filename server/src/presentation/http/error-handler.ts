@@ -45,7 +45,7 @@ export const errorHandler: ErrorRequestHandler = (
     return
   }
 
-  // Неверные учётные данные (АУ-01)
+  // Неверные учётные данные
   if (error instanceof InvalidCredentialsError) {
     res.status(401).json({
       code: 'INVALID_CREDENTIALS',
@@ -54,7 +54,7 @@ export const errorHandler: ErrorRequestHandler = (
     return
   }
 
-  // Учётная запись заблокирована (В.4)
+  // Учётная запись заблокирована
   if (error instanceof AccountBlockedError) {
     res.status(403).json({
       code: 'ACCOUNT_BLOCKED',
@@ -63,7 +63,7 @@ export const errorHandler: ErrorRequestHandler = (
     return
   }
 
-  // Требуется вход (Б-08)
+  // Требуется вход
   if (error instanceof UnauthorizedError) {
     res.status(401).json({
       code: 'UNAUTHORIZED',
@@ -72,7 +72,7 @@ export const errorHandler: ErrorRequestHandler = (
     return
   }
 
-  // Недостаточно полномочий (Б-08, БР-07)
+  // Недостаточно полномочий
   if (error instanceof ForbiddenError) {
     res.status(403).json({
       code: 'FORBIDDEN',
@@ -81,7 +81,7 @@ export const errorHandler: ErrorRequestHandler = (
     return
   }
 
-  // База данных недоступна (Т-03)
+  // База данных недоступна
   if (error instanceof DatabaseUnavailableError) {
     res.status(503).json({
       code: 'DB_UNAVAILABLE',
