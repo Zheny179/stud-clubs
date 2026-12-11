@@ -6,7 +6,6 @@ import { randomUUID } from 'node:crypto'
 
 interface EmployeeProps {
   id: string
-  version: number
 
   /** @description Фамилия */
   lastName: string
@@ -55,8 +54,6 @@ export class Employee extends Entity<EmployeeProps> {
   private constructor(employeeProps: EmployeeProps) {
     super(employeeProps)
 
-    this.checkVersion()
-
     this.checkLastName()
     this.checkFirstName()
     this.checkPatronymic()
@@ -83,7 +80,6 @@ export class Employee extends Entity<EmployeeProps> {
     return new Employee({
       ...props,
       id: randomUUID(),
-      version: 1,
       createdAt: now,
       updatedAt: now,
     })
@@ -98,9 +94,6 @@ export class Employee extends Entity<EmployeeProps> {
   }
 
   // === Геттеры и сеттеры ===
-  private get version(): number {
-    return this.props.version
-  }
   private get lastName(): string {
     return this.props.lastName
   }
@@ -140,12 +133,6 @@ export class Employee extends Entity<EmployeeProps> {
   }
 
   // === checkFunctions ===
-  private checkVersion = (): void => {
-    if (!(this.version >= 1)) {
-      throw new Error('incorrect version employee')
-    }
-  }
-
   private checkLastName = (): void => {
     if (
       !(

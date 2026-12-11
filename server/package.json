@@ -10,11 +10,15 @@
     "build": "pnpm tsc",
     "start": "pnpm node ./dist/main/index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "db:dev": "prisma dev",
+    "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:init": "prisma migrate dev --name init",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "author": "Nik-git-C",
   "license": "MIT",
@@ -23,15 +27,19 @@
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
     "@studclubs/shared": "workspace:*",
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "express": "4.21.2",
     "express-rate-limit": "^8.7.5",
+    "jsonwebtoken": "^9.0.3",
     "pg": "8.23.1"
   },
   "devDependencies": {
     "@prisma/language-server": "31.13.0",
+    "@types/bcryptjs": "^3.0.0",
     "@types/cors": "^2.8.19",
     "@types/express": "5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "24.19.2",
     "@types/pg": "8.23.1",
     "dotenv": "18.0.10",
