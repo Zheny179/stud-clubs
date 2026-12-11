@@ -75,7 +75,7 @@ app.use(express.json())
 app.use('/api', limiter)
 app.use(express.static(STATIC_PATH))
 
-// Middleware аутентификации (Б-03): проверяет токен при каждом запросе
+// Middleware аутентификации
 app.use('/api', createAuthMiddleware(tokenService, accountRepo))
 
 // Маршруты
@@ -89,9 +89,10 @@ app.use(
   createProfileRouter(getProfileUseCase, updateProfileUseCase)
 )
 
-// Обработчик ошибок (должен быть после маршрутов)
+// Обработчик ошибок
 app.use(errorHandler)
 
+// Раздача клиента как статики
 app.get('*', limiter, (_req, res) => {
   res.sendFile('index.html', { root: STATIC_PATH })
 })
