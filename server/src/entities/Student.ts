@@ -8,7 +8,6 @@ import { randomUUID } from 'node:crypto'
 
 interface StudentProps {
   id: string
-  version: number
 
   /** @description Фамилия */
   lastName: string
@@ -26,7 +25,7 @@ interface StudentProps {
   /** @description Дата зачисления */
   enrolledAt: Date
   /** @description Статус обучения */
-  enrollmentStatus: EnrollmentStatus
+  studyStatus: EnrollmentStatus
   /** @description Год выпуска */
   graduationYear?: number
   /** @description Дата прекращения обучения */
@@ -49,7 +48,7 @@ interface CreateStudentProps {
   phone: string
 
   enrolledAt: Date
-  enrollmentStatus: EnrollmentStatus
+  studyStatus: EnrollmentStatus
   graduationYear?: number
   leftAt?: Date
 }
@@ -58,8 +57,6 @@ interface CreateStudentProps {
 export class Student extends Entity<StudentProps> {
   private constructor(studentProps: StudentProps) {
     super(studentProps)
-
-    this.checkVersion()
 
     this.checkLastName()
     this.checkFirstName()
@@ -72,7 +69,7 @@ export class Student extends Entity<StudentProps> {
     this.checkEmail()
     this.checkPhone()
 
-    this.checkEnrollmentStatus()
+    this.checkStudyStatus()
     this.checkGraduationYear()
     this.checkLeftAt()
 
@@ -89,7 +86,6 @@ export class Student extends Entity<StudentProps> {
     return new Student({
       ...props,
       id: randomUUID(),
-      version: 1,
       createdAt: now,
       updatedAt: now,
     })
@@ -104,9 +100,6 @@ export class Student extends Entity<StudentProps> {
   }
 
   // === Геттеры и сеттеры ===
-  private get version(): number {
-    return this.props.version
-  }
   private get lastName(): string {
     return this.props.lastName
   }
@@ -134,8 +127,8 @@ export class Student extends Entity<StudentProps> {
   private get enrolledAt(): Date {
     return this.props.enrolledAt
   }
-  private get enrollmentStatus(): EnrollmentStatus {
-    return this.props.enrollmentStatus
+  private get studyStatus(): EnrollmentStatus {
+    return this.props.studyStatus
   }
   private get graduationYear(): number | undefined {
     return this.props.graduationYear
@@ -151,12 +144,6 @@ export class Student extends Entity<StudentProps> {
   }
 
   // === checkFunctions ===
-  private checkVersion = (): void => {
-    if (!(this.version >= 1)) {
-      throw new Error('incorrect version student')
-    }
-  }
-
   private checkLastName = (): void => {
     if (
       !(
@@ -237,14 +224,14 @@ export class Student extends Entity<StudentProps> {
     }
   }
 
-  private checkEnrollmentStatus = (): void => {
-    if (!ENROLLMENT_STATUSES.includes(this.enrollmentStatus)) {
-      throw new Error('incorrect enrollmentStatus student')
+  private checkStudyStatus = (): void => {
+    if (!ENROLLMENT_STATUSES.includes(this.studyStatus)) {
+      throw new Error('incorrect studyStatus student')
     }
   }
 
   private checkGraduationYear = (): void => {
-    const isGraduated = this.enrollmentStatus === 'GRADUATED'
+    const isGraduated = this.studyStatus === 'GRADUATED'
 
     if (this.graduationYear === undefined && !isGraduated) {
       return
@@ -264,7 +251,7 @@ export class Student extends Entity<StudentProps> {
   }
 
   private checkLeftAt = (): void => {
-    const isEnrolled = this.enrollmentStatus === 'ENROLLED'
+    const isEnrolled = this.studyStatus === 'ENROLLED'
 
     if (this.leftAt === undefined && isEnrolled) {
       return
