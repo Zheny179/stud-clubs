@@ -10,11 +10,15 @@
     "build": "pnpm tsc",
     "start": "pnpm node ./dist/main/index.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "db:dev": "prisma dev",
+    "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:init": "prisma migrate dev --name init",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   },
   "author": "Nik-git-C",
   "license": "MIT",
