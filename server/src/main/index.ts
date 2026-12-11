@@ -76,7 +76,7 @@ app.use('/api', limiter)
 app.use(express.static(STATIC_PATH))
 
 // Middleware аутентификации
-app.use('/api', createAuthMiddleware(tokenService, accountRepo))
+app.use('/api', limiter, createAuthMiddleware(tokenService, accountRepo))
 
 // Маршруты
 app.use('/api', createHealthRouter(checkHealth))
