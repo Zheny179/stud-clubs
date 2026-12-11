@@ -7,8 +7,8 @@ export interface StudentRecord {
   groupName: string
   course: number
   specialtyCode: string
-  email: string
-  phone: string | null
+  email: string | null
+  phone: string
   enrolledAt: Date
   status: StudentStatus
   graduationYear: number | null
