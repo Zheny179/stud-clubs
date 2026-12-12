@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { ENROLLMENT_STATUS } from '../enum/student-enums.js'
-import { AccountSchema } from './AccountSchema.js'
+import { ENROLLMENT_STATUS } from '../../enum/student-enums.js'
+import { AccountSchema } from '../account/account.schema.js'
 
 export const StudentStatusSchema = z.enum(ENROLLMENT_STATUS)
 

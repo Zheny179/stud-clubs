@@ -24,7 +24,7 @@ export const knownErrorResponseSchema = z.object({
   ]),
 })
 
-export type SettingsProject = z.infer<typeof settingsProjectSchema>
+export type ProjectSettingsSchema = z.infer<typeof settingsProjectSchema>
 export type HealthStatus = z.infer<typeof healthStatusSchema>
 export type ErrorResponse = z.infer<typeof errorResponseSchema>
 export type knownErrorResponse = z.infer<typeof knownErrorResponseSchema>
