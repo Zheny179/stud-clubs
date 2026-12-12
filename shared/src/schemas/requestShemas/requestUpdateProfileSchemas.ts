@@ -4,7 +4,7 @@ import z from 'zod'
  * Схема обновления контактов профиля (PATCH /api/me/profile)
  * Изменяемы только email и phone. Хотя бы одно поле обязательно.
  */
-export const updateProfileSchema = z
+export const requestUpdateProfileSchema = z
   .object({
     email: z.string().email().nullable().optional(),
     phone: z.string().min(1).optional(),
@@ -13,4 +13,4 @@ export const updateProfileSchema = z
     message: 'Передайте хотя бы одно поле: email или phone',
   })
 
-export type UpdateProfileInput = z.infer<typeof updateProfileSchema>
+export type RequestUpdateProfileType = z.infer<typeof requestUpdateProfileSchema>
