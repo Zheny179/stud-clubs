@@ -1,5 +1,5 @@
 import z from 'zod'
-import { ACCOUNT_STATUS } from '../enum/user-account-enums.js'
+import { ACCOUNT_STATUS } from '../../enum/user-account-enums.js'
 
 export const AccountStatusSchema = z.enum(ACCOUNT_STATUS)
 

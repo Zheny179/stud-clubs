@@ -1,8 +1,8 @@
 import { type Request, type Response, type NextFunction, Router } from 'express'
-import { requestUpdateProfileSchema } from '@studclubs/shared'
 import type { GetProfileUseCase } from '../../use-cases/profile/get-profile/get-profile.use-case.js'
 import type { UpdateProfileUseCase } from '../../use-cases/profile/update-profile/update-profile.use-case.js'
 import { UnauthorizedError } from '../../use-cases/errors/index.js'
+import { requestUpdateProfileSchema } from '@studclubs/shared'
 
 /**
  * Контроллер профиля: /api/me/profile
