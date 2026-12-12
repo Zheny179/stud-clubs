@@ -1,5 +1,5 @@
 import { type Request, type Response, type NextFunction, Router } from 'express'
-import { updateProfileSchema } from '@studclubs/shared'
+import { requestUpdateProfileSchema } from '@studclubs/shared'
 import type { GetProfileUseCase } from '../../use-cases/profile/get-profile/get-profile.use-case.js'
 import type { UpdateProfileUseCase } from '../../use-cases/profile/update-profile/update-profile.use-case.js'
 import { UnauthorizedError } from '../../use-cases/errors/index.js'
@@ -44,7 +44,7 @@ export const createProfileRouter = (
         throw new UnauthorizedError('Требуется вход в Систему.')
       }
 
-      const input = updateProfileSchema.parse(req.body)
+      const input = requestUpdateProfileSchema.parse(req.body)
       const patch: { email?: string | null; phone?: string } = {}
       if (input.email !== undefined) patch.email = input.email
       if (input.phone !== undefined) patch.phone = input.phone
