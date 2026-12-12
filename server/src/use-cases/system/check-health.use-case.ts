@@ -9,7 +9,7 @@ import { DatabaseUnavailableError } from '../errors/DatabaseUnavailableError.js'
 /** */
 export class CheckHealthUseCase {
   /**
-   * заглушка
+   * конструктор
    * @param settingsProjectRepo заглушка
    */
   constructor(private readonly settingsProjectRepo: SettingsProjectRepo) {}

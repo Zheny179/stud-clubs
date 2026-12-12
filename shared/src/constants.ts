@@ -1,5 +1,7 @@
 /** @description Границы длины текстовых полей */
 export const LIMITS = {
+  /** Логин */
+  login: { min: 2, max: 100 },
   /** Наименование клуба */
   clubName: { min: 2, max: 100 },
   /** Краткое описание */

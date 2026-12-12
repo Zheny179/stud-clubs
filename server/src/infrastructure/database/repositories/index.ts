@@ -1,0 +1,5 @@
+export { PrismaAccountRepo } from './prisma-account.repo.js'
+export { PrismaAssignmentRepo } from './prisma-assignment.repo.js'
+export { PrismaAuditRepo } from './prisma-audit.repo.js'
+export { PrismaStudentRepo } from './prisma-student.repo.js'
+export { PrismaSettingsProjectRepo } from './prisma-settings-project.repo.js'
