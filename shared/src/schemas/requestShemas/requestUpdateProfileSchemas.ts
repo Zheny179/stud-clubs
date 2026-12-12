@@ -13,4 +13,6 @@ export const requestUpdateProfileSchema = z
     message: 'Передайте хотя бы одно поле: email или phone',
   })
 
-export type RequestUpdateProfileType = z.infer<typeof requestUpdateProfileSchema>
+export type RequestUpdateProfileType = z.infer<
+  typeof requestUpdateProfileSchema
+>
