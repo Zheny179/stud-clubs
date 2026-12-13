@@ -1,5 +1,9 @@
 import { apiClient, TOKEN_STORAGE_KEY } from '@/api/client.ts'
-import { sessionUserSchema, type SessionUserType } from '@studclubs/shared'
+import {
+  sessionUserSchema,
+  type LoginResultType,
+  type SessionUserType,
+} from '@studclubs/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export interface LoginRequest {
@@ -8,12 +12,7 @@ export interface LoginRequest {
 }
 
 export type SessionUser = SessionUserType
-
-export interface LoginResult {
-  token: string
-  expiresAt: string
-  user: SessionUser
-}
+export type LoginResult = LoginResultType
 
 /**
  * Ключ кэша TanStack Query для хранения данных текущего пользователя.
