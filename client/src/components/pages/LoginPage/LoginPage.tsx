@@ -4,9 +4,19 @@ import { Input } from '@components/ui/Input'
 import type { SyntheticEvent } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useLogin } from '@/api/auth.ts'
-import { ApiRequestError } from '@studclubs/shared'
+import { ApiRequestError, type UserRole } from '@studclubs/shared'
 import { Alert } from '@components/ui/Alert'
 import { SquareArrowRightEnter } from 'lucide-react'
+
+/**
+ * Соответствие ролей и адресов «домашних» страниц. Используется для редиректа после входа, когда исходный адрес (`from`) в `location.state` отсутствует — например, пользователь пришёл на `/login` напрямую, а не через защищённый маршрут
+ */
+const DEFAULT_PATH: Record<UserRole, string> = {
+  GUEST: '/',
+  STUDENT: '/me/applications',
+  LEADER: '/lead/applications',
+  ADMIN: '/admin',
+}
 
 /**
  * Компонент страницы авторизации с формой входа.
@@ -16,7 +26,7 @@ function LoginPage() {
   const location = useLocation()
   const { mutate: loginUser, isPending, error } = useLogin()
 
-  const from = (location.state as { from?: Location })?.from?.pathname || '/'
+  const from = (location.state as { from?: Location })?.from?.pathname
 
   const handleSubmit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -27,7 +37,10 @@ function LoginPage() {
 
     loginUser(
       { login, password },
-      { onSuccess: () => navigate(from, { replace: true }) }
+      {
+        onSuccess: (data) =>
+          navigate(from ?? DEFAULT_PATH[data.user.role], { replace: true }),
+      }
     )
   }
 
