@@ -1,110 +1,15 @@
 import { getRouteByPath } from '@/app/routes'
 import { SkipLink } from '@/components/ui/SkipLink'
-import { SideNav, type SideNavItem } from '@/components/widgets/SideNav'
+import { SideNav } from '@/components/widgets/SideNav'
 import { TopBar } from '@/components/widgets/TopBar'
 import { PageHeader } from '@components/ui/PageHeader'
 import { useDocumentTitle } from '@hooks/useDocumentTitle'
 import { PageHeaderProvider, usePageHeaderConfig } from '@hooks/usePageHeader'
-import {
-  Building2,
-  FileSpreadsheet,
-  FolderTree,
-  GraduationCap,
-  History,
-  Inbox,
-  LayoutDashboard,
-  Settings,
-  ShieldAlert,
-  Tags,
-  UserCheck,
-  Users,
-} from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import styles from './WorkspaceLayout.module.scss'
-
-const LEADER_NAV_ITEMS: readonly SideNavItem[] = [
-  {
-    to: '/lead',
-    label: 'Панель руководителя',
-    icon: <LayoutDashboard />,
-    end: true,
-  },
-  {
-    to: '/lead/club',
-    label: 'Сведения о клубе',
-    icon: <Settings />,
-  },
-  {
-    to: '/lead/applications',
-    label: 'Заявки клуба',
-    icon: <Inbox />,
-  },
-  {
-    to: '/lead/members',
-    label: 'Состав клуба',
-    icon: <Users />,
-  },
-]
-
-const ADMIN_NAV_ITEMS: readonly SideNavItem[] = [
-  {
-    to: '/admin',
-    label: 'Панель администратора',
-    icon: <LayoutDashboard />,
-    end: true,
-  },
-  {
-    to: '/admin/clubs',
-    label: 'Клубы',
-    icon: <Building2 />,
-  },
-  {
-    to: '/admin/applications',
-    label: 'Заявки',
-    icon: <Inbox />,
-  },
-  {
-    to: '/admin/members',
-    label: 'Участия',
-    icon: <UserCheck />,
-  },
-  {
-    to: '/admin/students',
-    label: 'Обучающиеся',
-    icon: <GraduationCap />,
-  },
-  {
-    to: '/admin/employees',
-    label: 'Сотрудники',
-    icon: <Users />,
-  },
-  {
-    to: '/admin/categories',
-    label: 'Категории',
-    icon: <FolderTree />,
-  },
-  {
-    to: '/admin/tags',
-    label: 'Теги',
-    icon: <Tags />,
-  },
-  {
-    to: '/admin/reports',
-    label: 'Отчётность',
-    icon: <FileSpreadsheet />,
-  },
-  {
-    to: '/admin/audit',
-    label: 'Журнал',
-    icon: <History />,
-  },
-  {
-    to: '/admin/data',
-    label: 'Управление данными',
-    icon: <ShieldAlert />,
-  },
-]
+import { useCurrentUser, useLogout } from '@/api/auth'
+import { ADMIN_NAV_ITEMS, LEADER_NAV_ITEMS } from '@/constants/workspaceLayout'
 
 /**
  * Внутреннее содержимое раскладки рабочих зон руководителя (/lead/*) и администратора (/admin/*),
@@ -116,13 +21,15 @@ function WorkspaceLayoutContent() {
   const activeRoute = getRouteByPath(pathname)
   const headerConfig = usePageHeaderConfig()
   const [isSideNavOpen, setIsSideNavOpen] = useState(false)
+  const { data } = useCurrentUser()
+  const onLogout = useLogout()
 
   const resolvedTitle = headerConfig.title ?? activeRoute?.title
   useDocumentTitle(resolvedTitle)
 
   const isAdminZone = pathname.startsWith('/admin')
   const navItems = isAdminZone ? ADMIN_NAV_ITEMS : LEADER_NAV_ITEMS
-  const role = isAdminZone ? 'ADMIN' : 'LEADER'
+  const role = data?.role
   const navAriaLabel = isAdminZone
     ? 'Навигация администратора'
     : 'Навигация руководителя клуба'
@@ -188,6 +95,7 @@ function WorkspaceLayoutContent() {
         isWorkspace
         isSideNavOpen={isSideNavOpen}
         onToggleSideNav={toggleSideNav}
+        onLogout={onLogout}
       />
 
       <div className={styles['workspace-layout__body']}>

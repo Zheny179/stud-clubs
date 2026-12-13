@@ -4,8 +4,9 @@ import { Logo } from '@/components/ui/Logo'
 import { SkipLink } from '@/components/ui/SkipLink'
 import { useDocumentTitle } from '@hooks/useDocumentTitle'
 import { PageHeaderProvider, usePageHeaderConfig } from '@hooks/usePageHeader'
-import { Outlet, useLocation } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import styles from './AuthLayout.module.scss'
+import { useCurrentUser } from '@/api/auth'
 
 /**
  * Внутреннее содержимое центрированной раскладки аутентификации (А-01, НМ-02, НМ-03).
@@ -15,9 +16,14 @@ function AuthLayoutContent() {
   const { pathname } = useLocation()
   const activeRoute = getRouteByPath(pathname)
   const headerConfig = usePageHeaderConfig()
+  const { data } = useCurrentUser()
 
   const resolvedTitle = headerConfig.title ?? activeRoute?.title
   useDocumentTitle(resolvedTitle)
+
+  if (data?.accountId) {
+    return <Navigate to={import.meta.env.BASE_URL} />
+  }
 
   return (
     <div className={styles['auth-layout']}>
