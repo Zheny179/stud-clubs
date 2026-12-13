@@ -5,6 +5,7 @@ import { createElement, type ComponentType } from 'react'
 import { matchPath } from 'react-router'
 import { NotFoundPage } from '@/components/pages/NotFoundPage'
 import { ForbiddenPage } from '@/components/pages/ForbiddenPage'
+import { LoginPage } from '@components/pages/LoginPage'
 
 /**
  * Создаёт компонент-заглушку с заданным заголовком для маршрута.
@@ -76,7 +77,7 @@ export const ROUTES: readonly RouteConfig[] = [
     requiredRole: 'GUEST',
     layout: 'auth',
     priority: 1,
-    component: createStub('Вход'),
+    component: LoginPage,
   },
 
   // Личный кабинет обучающегося

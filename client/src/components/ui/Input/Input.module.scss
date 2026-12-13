@@ -1,0 +1,30 @@
+// Стили компонента Input
+.input {
+  @include square(100%);
+
+  display: flex;
+  min-width: var(--space-12);
+  padding: var(--space-2);
+  margin: 0;
+  color: currentcolor;
+  outline: none;
+  background-color: var(--color-bg-elevated);
+  border: var(--border-base);
+  border-radius: var(--border-radius-md);
+
+  &::placeholder {
+    color: color-mix(in srgb, currentcolor 55%, transparent);
+  }
+
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+
+  &:focus {
+    border-color: var(--color-border-focus);
+  }
+
+  @include hover {
+    border-color: var(--color-border-strong);
+  }
+}

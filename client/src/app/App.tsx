@@ -10,6 +10,7 @@ import { AuthLayout } from '@/components/layouts/AuthLayout'
 import { WorkspaceLayout } from '@/components/layouts/WorkspaceLayout'
 import { EmptyStateLayout } from '@/components/layouts/EmptyStateLayout'
 import { PublicLayout } from '@/components/layouts/PublicLayout'
+import RequireAuth from '@/app/RequireAuth.tsx'
 
 /**
  * Формирует массив объектов маршрутов React Router для заданного типа раскладки.
@@ -26,9 +27,18 @@ function getRoutesByLayout(layoutId: LayoutId): RouteObject[] {
   return [...specificRoutes, ...catchAllRoutes].map((route) => {
     const PageComponent = route.component
 
+    const element =
+      route.requiredRole === 'GUEST' ? (
+        <PageComponent />
+      ) : (
+        <RequireAuth requiredRole={route.requiredRole}>
+          <PageComponent />
+        </RequireAuth>
+      )
+
     return {
       path: route.path,
-      element: <PageComponent />,
+      element,
     }
   })
 }

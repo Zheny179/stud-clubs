@@ -37,6 +37,7 @@
   "devDependencies": {
     "@babel/core": "7.29.7",
     "@rolldown/plugin-babel": "0.3.0",
+    "@tanstack/react-query-devtools": "5.108.7",
     "@types/babel__core": "7.20.5",
     "@types/papaparse": "5.5.2",
     "@types/react": "19.3.0",
