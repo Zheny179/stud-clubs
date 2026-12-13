@@ -7,6 +7,7 @@ import { getRouteByPath } from '@/app/routes'
 import { PageHeaderProvider, usePageHeaderConfig } from '@hooks/usePageHeader'
 import { useDocumentTitle } from '@hooks/useDocumentTitle'
 import { PageHeader } from '@components/ui/PageHeader'
+import { useCurrentUser, useLogout } from '@/api/auth'
 
 /**
  * Внутреннее содержимое публичной раскладки, подписанное на контекст `PageHeaderProvider`.
@@ -15,6 +16,8 @@ function PublicLayoutContent() {
   const { pathname } = useLocation()
   const activeRoute = getRouteByPath(pathname)
   const headerConfig = usePageHeaderConfig()
+  const { data } = useCurrentUser()
+  const onLogout = useLogout()
 
   const resolvedTitle = headerConfig.title ?? activeRoute?.title
   useDocumentTitle(resolvedTitle)
@@ -28,7 +31,10 @@ function PublicLayoutContent() {
   return (
     <div className={styles['public-layout']}>
       <SkipLink />
-      <TopBar />
+      <TopBar
+        role={data?.role}
+        onLogout={onLogout}
+      />
 
       <main
         id="main-content"

@@ -8,6 +8,7 @@ import { PageHeaderProvider, usePageHeaderConfig } from '@hooks/usePageHeader'
 import { useCallback, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import styles from './WorkspaceLayout.module.scss'
+import { useCurrentUser, useLogout } from '@/api/auth'
 import { ADMIN_NAV_ITEMS, LEADER_NAV_ITEMS } from '@/constants/workspaceLayout'
 
 /**
@@ -20,13 +21,15 @@ function WorkspaceLayoutContent() {
   const activeRoute = getRouteByPath(pathname)
   const headerConfig = usePageHeaderConfig()
   const [isSideNavOpen, setIsSideNavOpen] = useState(false)
+  const { data } = useCurrentUser()
+  const onLogout = useLogout()
 
   const resolvedTitle = headerConfig.title ?? activeRoute?.title
   useDocumentTitle(resolvedTitle)
 
   const isAdminZone = pathname.startsWith('/admin')
   const navItems = isAdminZone ? ADMIN_NAV_ITEMS : LEADER_NAV_ITEMS
-  const role = isAdminZone ? 'ADMIN' : 'LEADER'
+  const role = data?.role
   const navAriaLabel = isAdminZone
     ? 'Навигация администратора'
     : 'Навигация руководителя клуба'
@@ -92,6 +95,7 @@ function WorkspaceLayoutContent() {
         isWorkspace
         isSideNavOpen={isSideNavOpen}
         onToggleSideNav={toggleSideNav}
+        onLogout={onLogout}
       />
 
       <div className={styles['workspace-layout__body']}>

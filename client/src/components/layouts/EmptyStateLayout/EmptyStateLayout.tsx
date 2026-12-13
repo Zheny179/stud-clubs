@@ -10,6 +10,7 @@ import { PageHeaderProvider, usePageHeaderConfig } from '@hooks/usePageHeader'
 import { Building2 } from 'lucide-react'
 import { Outlet, useLocation } from 'react-router'
 import styles from './EmptyStateLayout.module.scss'
+import { useCurrentUser, useLogout } from '@/api/auth'
 
 const DEFAULT_EMPTY_STATE_TITLE = 'За вами не закреплён ни один клуб'
 
@@ -22,6 +23,8 @@ function EmptyStateLayoutContent() {
   const { pathname } = useLocation()
   const activeRoute = getRouteByPath(pathname)
   const headerConfig = usePageHeaderConfig()
+  const { data } = useCurrentUser()
+  const onLogout = useLogout()
 
   const resolvedTitle =
     headerConfig.title ?? activeRoute?.title ?? DEFAULT_EMPTY_STATE_TITLE
@@ -31,8 +34,9 @@ function EmptyStateLayoutContent() {
     <div className={styles['empty-state-layout']}>
       <SkipLink />
       <TopBar
-        role="LEADER"
+        role={data?.role}
         showSearch={false}
+        onLogout={onLogout}
       />
 
       <main
