@@ -8,7 +8,6 @@ interface InputProps extends ComponentPropsWithoutRef<'input'> {
 
 /**
  * Базовое текстовое поле ввода.
- *
  * @param props Свойства компонента и стандартные атрибуты `HTMLInputElement`.
  * @returns Элемент `input`.
  */
