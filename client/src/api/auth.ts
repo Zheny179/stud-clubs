@@ -5,6 +5,7 @@ import {
   type SessionUserType,
 } from '@studclubs/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
 
 export interface LoginRequest {
   login: string
@@ -67,9 +68,11 @@ export function useLogin() {
  */
 export function useLogout() {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
 
   return () => {
     sessionStorage.removeItem(TOKEN_STORAGE_KEY)
     queryClient.removeQueries({ queryKey: AUTH_QUERY_KEY })
+    navigate(import.meta.env.BASE_URL)
   }
 }
