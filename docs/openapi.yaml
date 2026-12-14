@@ -1,0 +1,2127 @@
+openapi: 3.0.0
+info:
+  title: StudClubs API
+  version: 2.0.0
+  description: >-
+    API информационной системы электронного каталога и администрирования студенческих объединений
+    «StudClubs». Покрывает подсистемы раздела 6 ТЗ (ПН-01).
+
+
+    ОБЩИЕ ПРАВИЛА:
+
+    1. Любая операция может вернуть 500 INTERNAL_ERROR — в ответах это не дублируется.
+
+    2. Поля readOnly проставляет сервер; в теле запроса они не передаются.
+
+    3. Для PATCH передаются только изменяемые поля; обязательность проверяет сервер.
+
+    4. Условно-обязательные свойства по табл. 5.3 проверяет сервер (схемой JSON не выражаются).
+
+    5. Область видимости по Приложению А и БР-07 применяется сервером к каждой операции.
+
+    6. Моменты времени — ISO 8601 в UTC; календарные даты — без времени.
+
+    7. Все примеры содержат синтетические данные (Б-07).
+servers:
+  - url: 'http://{host}:{port}'
+    description: Локальная разработка или демонстрационный стенд в локальной сети (п. 8.3)
+    variables:
+      host:
+        default: localhost
+        description: Адрес машины стенда
+      port:
+        default: '3000'
+        description: Порт серверного приложения
+security:
+  - bearerAuth: []
+tags:
+  - name: System
+    description: Проверка работоспособности сервера
+  - name: Auth
+    description: 'Вход, определение роли, смена пароля, текст согласия'
+  - name: Profile
+    description: Профиль обучающегося и его контакты
+paths:
+  /api/health:
+    get:
+      tags:
+        - System
+      summary: Проверка работоспособности сервера
+      description: >-
+        Проверяет доступность базы данных коротким запросом. Транзакцию не открывает: операция
+        обязана отвечать и при недоступной базе, иначе причина отказа останется невыясненной. Адрес
+        открывается в браузере при приёмке (Т-03, СЦ-01).
+      operationId: checkHealth
+      security: []
+      responses:
+        '200':
+          description: 'Сервер работает, база данных отвечает'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+        '503':
+          $ref: '#/components/responses/DbUnavailable'
+  /api/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Вход по логину и паролю
+      description: >-
+        Проверяет учётные данные и состояние учётной записи, выдаёт подписанный токен сроком не
+        более 12 часов. Роль и область видимости вычисляются сервером и возвращаются в ответе —
+        клиент не определяет их самостоятельно. Успешный вход журналируется действием LOGIN (АУ-01,
+        АУ-04, Б-03, ЖА-01).
+      operationId: login
+      security: []
+      requestBody:
+        description: 'Логин и пароль. Состав пароля проверяется при его задании, а не при входе'
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Вход выполнен; токен и сведения о пользователе
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: >-
+            Неверный логин или пароль. Сообщение единое и не раскрывает, существует ли такой логин
+            (АУ-01)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: INVALID_CREDENTIALS
+                message: Неверный логин или пароль.
+        '403':
+          description: Учётная запись заблокирована; вход невозможен до разблокировки администратором (В.4)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: ACCOUNT_BLOCKED
+                message: Учётная запись заблокирована. Обратитесь к администратору.
+  /api/auth/me:
+    get:
+      tags:
+        - Auth
+      summary: Текущая роль и область видимости
+      description: >-
+        Возвращает роль, вычисленную по владельцу учётной записи и действующим назначениям. Роль не
+        хранится и пересчитывается при каждом запросе. Без токена возвращается GUEST — клиент строит
+        навигацию без обработки ошибки; с недействительным токеном — 401 (АУ-04, п. 3.6, Б-03).
+      operationId: getMe
+      security: []
+      responses:
+        '200':
+          description: Сведения о текущем пользователе; для гостя роль GUEST и пустые идентификаторы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionUser'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/auth/password:
+    post:
+      tags:
+        - Auth
+      summary: Смена собственного пароля
+      description: >-
+        Требует знания текущего пароля. Новый должен содержать не менее 8 символов, буквы и цифры, и
+        отличаться от текущего. Повтор нового пароля проверяется клиентом. Событие журналируется без
+        записи значений пароля. Доступно всем аутентифицированным ролям (АУ-03, Б-09).
+      operationId: changePassword
+      requestBody:
+        description: Текущий и новый пароль
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Пара паролей; новый отличается от текущего
+              properties:
+                currentPassword:
+                  type: string
+                  minLength: 1
+                  description: Действующий пароль для подтверждения личности
+                newPassword:
+                  $ref: '#/components/schemas/Password'
+              required:
+                - currentPassword
+                - newPassword
+              example:
+                currentPassword: Synthetic2026
+                newPassword: Synthetic2027
+      responses:
+        '204':
+          description: Пароль изменён; тело ответа отсутствует
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/me/profile:
+    get:
+      tags:
+        - Profile
+      summary: Профиль обучающегося
+      description: >-
+        Сведения текущего обучающегося: ФИО, группа, курс, специальность, контакты. Данные
+        используются формой подачи заявки, где ФИО, группа и курс доступны только для чтения.
+        Сотруднику операция недоступна — его контакты правятся в реестре сотрудников (ЛК-04, УЗ-01,
+        Приложение А).
+      operationId: getMyProfile
+      responses:
+        '200':
+          description: Сведения об обучающемся — владельце учётной записи
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    patch:
+      tags:
+        - Profile
+      summary: Редактирование контактов профиля
+      description: >-
+        Изменяемы только адрес электронной почты и телефон. ФИО, группа, курс и специальность
+        изменяются администратором в реестре обучающихся — самостоятельное изменение учебных
+        атрибутов не предусмотрено (ЛК-04, Приложение А).
+      operationId: updateMyProfile
+      requestBody:
+        description: Новые контактные данные
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Контакты обучающегося; передаётся хотя бы одно поле
+              properties:
+                email:
+                  type: string
+                  nullable: true
+                  description: Адрес электронной почты; null очищает значение
+                phone:
+                  type: string
+                  minLength: 1
+                  description: Контактный номер телефона
+              minProperties: 1
+              example:
+                email: ivanov.ii@studclubs.example
+                phone: +7 900 000-00-01
+      responses:
+        '200':
+          description: Контакты обновлены
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Student'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        Подписанный токен в заголовке Authorization: Bearer <токен>. Срок действия не более 12
+        часов. Подпись и состояние учётной записи проверяются при каждом запросе, поэтому блокировка
+        действует немедленно. Состояние сеансов в памяти процесса не хранится — перезапуск сервера
+        не разрушает сеансы. При выходе токен удаляется клиентом (Б-03, АУ-02).
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: 'Идентификатор записи, UUID v4'
+      schema:
+        type: string
+        format: uuid
+        example: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+    Q:
+      name: q
+      in: query
+      description: Строка поиска по вхождению; регистр не учитывается. Пустая строка означает отсутствие поиска
+      schema:
+        type: string
+        maxLength: 200
+        example: робо
+    Mine:
+      name: mine
+      in: query
+      description: true — только записи текущего обучающегося; используется страницами личного кабинета
+      schema:
+        type: boolean
+        default: false
+    ClubId:
+      name: clubId
+      in: query
+      description: Отбор по клубу; для руководителя область ограничена закреплённым клубом
+      schema:
+        type: string
+        format: uuid
+    CategoryId:
+      name: categoryId
+      in: query
+      description: Отбор по направленности
+      schema:
+        type: string
+        format: uuid
+    From:
+      name: from
+      in: query
+      description: Начало периода включительно
+      schema:
+        type: string
+        format: date
+        example: '2026-09-01'
+    To:
+      name: to
+      in: query
+      description: Конец периода включительно
+      schema:
+        type: string
+        format: date
+        example: '2026-12-08'
+    Order:
+      name: order
+      in: query
+      description: Направление сортировки
+      schema:
+        type: string
+        enum:
+          - asc
+          - desc
+        default: asc
+    Page:
+      name: page
+      in: query
+      description: 'Номер страницы, начиная с 1'
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    PageSize:
+      name: pageSize
+      in: query
+      description: >-
+        Число записей на странице. Верхняя граница — проектное решение, значение из LIMITS пакета
+        shared
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+  responses:
+    BadRequest:
+      description: >-
+        Данные не прошли проверку формата или бизнес-правила. Массив details указывает поле и способ
+        исправления (С-03, Э-03, ДИ-09)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: VALIDATION_FAILED
+            message: Проверьте правильность заполнения полей.
+            details:
+              - field: shortDescription
+                message: 'Длина от 50 до 200 символов, сейчас 32'
+    Unauthorized:
+      description: >-
+        Токен отсутствует, повреждён или просрочен. Клиент перенаправляет на страницу входа с
+        сохранением адреса (НМ-04)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: UNAUTHORIZED
+            message: Требуется вход в Систему.
+    Forbidden:
+      description: >-
+        Полномочий недостаточно либо объект вне области видимости. Защищаемые данные не
+        раскрываются; клиент показывает страницу 403 с указанием требуемой роли (Б-08, БР-07, НМ-04)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: FORBIDDEN
+            message: Операция доступна только администратору.
+    NotFound:
+      description: Запись с указанным идентификатором не найдена
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: NOT_FOUND
+            message: Запись не найдена.
+    DbUnavailable:
+      description: >-
+        База данных недоступна. Сервер при этом работает и сообщает о причине — иначе диагностика
+        невозможна (Т-03)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            code: DB_UNAVAILABLE
+            message: База данных недоступна.
+    Csv:
+      description: Файл CSV в кодировке UTF-8 с BOM; имя файла передаётся в заголовке Content-Disposition
+      content:
+        text/csv:
+          schema:
+            type: string
+            format: binary
+            description: Содержимое файла CSV
+          example: |
+            Клуб;Категория;Руководитель;Активных участников
+            Робототехника;Техническая;Петрова М. С.;19
+  schemas:
+    HealthStatus:
+      description: Результат проверки работоспособности. Отказы передаются через ErrorResponse с кодом 5xx
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+            - OK
+          description: 'Сервер работает, база данных отвечает'
+      required:
+        - state
+      example:
+        state: OK
+    ErrorResponse:
+      description: >-
+        Единый формат ошибки API. Клиент ветвится по машинному коду, а не по тексту сообщения: текст
+        предназначен пользователю и может меняться (С-03)
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/ErrorCode'
+        message:
+          type: string
+          description: Сообщение для пользователя на русском языке
+        details:
+          type: array
+          description: Замечания по полям формы; присутствует при ошибках валидации
+          items:
+            type: object
+            description: Замечание к конкретному полю
+            properties:
+              field:
+                type: string
+                description: 'Путь к полю в camelCase, например motivationText'
+              message:
+                type: string
+                description: Что не так и как исправить
+            required:
+              - field
+      required:
+        - code
+        - message
+      example:
+        code: VALIDATION_FAILED
+        message: Проверьте правильность заполнения полей.
+        details:
+          - field: motivationText
+            message: 'Длина от 50 до 1000 символов, сейчас 41'
+    ErrorCode:
+      description: >-
+        Машинные коды отказов. Определяются однократно в пакете shared и используются обеими частями
+        (С-04)
+      type: string
+      enum:
+        - VALIDATION_FAILED
+        - UNAUTHORIZED
+        - INVALID_CREDENTIALS
+        - ACCOUNT_BLOCKED
+        - FORBIDDEN
+        - NOT_FOUND
+        - NAME_TAKEN
+        - LOGIN_TAKEN
+        - ACCOUNT_EXISTS
+        - CATEGORY_IN_USE
+        - TAG_IN_USE
+        - CLUB_HAS_MEMBERS
+        - INVALID_STATE_TRANSITION
+        - PENDING_EXISTS
+        - ALREADY_MEMBER
+        - CLUB_NOT_RECRUITING
+        - NO_FREE_PLACES
+        - LAST_ADMIN
+        - ASSIGNMENT_EXISTS
+        - SCHEMA_VERSION_MISMATCH
+        - DB_UNAVAILABLE
+        - INTERNAL_ERROR
+      example: NO_FREE_PLACES
+    Pagination:
+      description: >-
+        Сведения о постраничной выборке. Общее число нужно для счётчика найденного и построения
+        навигации по страницам (ПК-02)
+      type: object
+      properties:
+        total:
+          type: integer
+          minimum: 0
+          description: 'Общее число записей, удовлетворяющих фильтрам, без учёта пагинации'
+        page:
+          type: integer
+          description: 'Номер текущей страницы, начиная с 1'
+        pageSize:
+          type: integer
+          description: Число записей на странице
+      required:
+        - total
+        - page
+        - pageSize
+      example:
+        total: 5
+        page: 1
+        pageSize: 20
+    LoginRequest:
+      description: >-
+        Учётные данные для входа. Длина и состав пароля проверяются при его задании, а не при входе
+        — иначе политика паролей раскрывалась бы до аутентификации
+      type: object
+      properties:
+        login:
+          type: string
+          minLength: 2
+          description: 'Идентификатор входа, уникальный в пределах Системы'
+        password:
+          type: string
+          minLength: 8
+          description: Пароль в открытом виде; передаётся только по защищённому соединению и не сохраняется
+      required:
+        - login
+        - password
+      example:
+        login: ivanov.ii
+        password: Synthetic2026
+    LoginResult:
+      description: 'Результат успешного входа: токен и сведения, необходимые клиенту для построения навигации'
+      type: object
+      properties:
+        token:
+          type: string
+          description: Подписанный токен JWT; клиент передаёт его в заголовке Authorization
+        expiresAt:
+          type: string
+          format: date-time
+          description: 'Момент истечения срока токена, не более 12 часов от выдачи'
+        user:
+          $ref: '#/components/schemas/SessionUser'
+      required:
+        - token
+        - expiresAt
+        - user
+      example:
+        token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.synthetic
+        expiresAt: '2026-12-09T06:00:00Z'
+        user:
+          accountId: d05b7c34-91ae-4f28-b6d1-3e8a0c57f912
+          role: STUDENT
+          displayName: Иванов Иван Иванович
+          personId: 3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77
+          ledClubIds: []
+    SessionUser:
+      description: >-
+        Сведения о текущем пользователе. Роль вычисляется сервером по типу владельца и действующим
+        назначениям и не хранится в учётной записи (п. 3.6, АУ-04)
+      type: object
+      properties:
+        accountId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Учётная запись; null для гостя
+        role:
+          $ref: '#/components/schemas/UserRole'
+        displayName:
+          type: string
+          nullable: true
+          description: ФИО владельца учётной записи; null для гостя
+        personId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Идентификатор обучающегося или сотрудника — владельца записи; null для гостя
+        ledClubIds:
+          type: array
+          description: >-
+            Область видимости руководителя: клубы с действующим назначением. Пустой массив, если
+            назначений нет
+          items:
+            type: string
+            format: uuid
+      required:
+        - accountId
+        - role
+        - displayName
+        - personId
+        - ledClubIds
+      example:
+        accountId: 8b2d4e11-0c93-4a7f-b5e2-91d3a6f0c845
+        role: LEADER
+        displayName: Петрова Мария Сергеевна
+        personId: 8b2d4e11-0c93-4a7f-b5e2-91d3a6f0c845
+        ledClubIds:
+          - c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+    UserRole:
+      description: >-
+        Категория пользователя. Гость — отсутствие входа; обучающийся — запись со статусом
+        «обучается»; руководитель — действующее назначение; администратор — признак работающего
+        сотрудника (табл. 3.13)
+      type: string
+      enum:
+        - GUEST
+        - STUDENT
+        - LEADER
+        - ADMIN
+      example: LEADER
+    PersonType:
+      description: >-
+        Тип лица для полиморфной ссылки. Заполняется ровно одно поле ссылки, что контролируется
+        CHECK-ограничением (ОЦ-12)
+      type: string
+      enum:
+        - STUDENT
+        - EMPLOYEE
+      example: STUDENT
+    Password:
+      description: >-
+        Пароль по политике Б-09: не менее 8 символов, содержит буквы и цифры. Кириллические буквы
+        допустимы
+      type: string
+      minLength: 8
+      pattern: '^(?=.*[0-9])(?=.*[A-Za-zА-Яа-яЁё]).{8,}$'
+      example: Synthetic2027
+    ConsentText:
+      description: >-
+        Действующая редакция согласия на обработку персональных данных. Версия фиксируется в заявке
+        (Б-06)
+      type: object
+      properties:
+        version:
+          type: string
+          description: Идентификатор редакции текста; сохраняется в записи заявки
+        text:
+          type: string
+          description: Текст согласия для отображения на странице С-01
+      required:
+        - version
+        - text
+      example:
+        version: '2026-11-27'
+        text: >-
+          Я даю согласие на обработку моих персональных данных в целях учёта участия в студенческих
+          объединениях ГАПОУ КузПК.
+    PublicStats:
+      description: >-
+        Счётчики главной страницы. Вычисляются запросами к первичным данным и не хранятся (ПК-01, п.
+        5.1)
+      type: object
+      properties:
+        clubsCount:
+          type: integer
+          description: 'Число клубов в реестре, кроме расформированных'
+        activeMembersCount:
+          type: integer
+          description: Число активных участий по всем клубам
+        recruitingClubsCount:
+          type: integer
+          description: Число клубов в состоянии RECRUITING
+      required:
+        - clubsCount
+        - activeMembersCount
+        - recruitingClubsCount
+      example:
+        clubsCount: 5
+        activeMembersCount: 47
+        recruitingClubsCount: 3
+    ClubRef:
+      description: 'Краткая ссылка на клуб для отображения в списках заявок, участий и отчётов'
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор клуба
+        slug:
+          type: string
+          description: Символьный код для построения публичного адреса
+        name:
+          type: string
+          description: Наименование клуба
+      required:
+        - id
+        - slug
+        - name
+      example:
+        id: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+        slug: robototehnika
+        name: Робототехника
+    PersonRef:
+      description: >-
+        Краткие сведения об обучающемся для реестров заявок и участий. Контакты не включаются:
+        состав клуба показывается без контактов (Приложение А)
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор обучающегося
+        fullName:
+          type: string
+          description: 'Фамилия, имя, отчество'
+        groupName:
+          type: string
+          description: Учебная группа
+        course:
+          type: integer
+          description: Курс обучения
+      required:
+        - id
+        - fullName
+        - groupName
+        - course
+      example:
+        id: 3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77
+        fullName: Иванов Иван Иванович
+        groupName: '2307'
+        course: 4
+    ClubStatus:
+      description: >-
+        Состояние клуба по автомату В.3. ARCHIVED терминально. Признак «мест нет» состоянием не
+        является и вычисляется отдельно
+      type: string
+      enum:
+        - RECRUITING
+        - ACTIVE
+        - SUSPENDED
+        - ARCHIVED
+      example: RECRUITING
+    Club:
+      description: >-
+        Клуб — центральная сущность предметной области (табл. 3.1). Схема используется и для чтения,
+        и для записи: поля readOnly проставляет сервер. Обязателен не менее одного канала связи —
+        почта, телефон или ссылка; это правило проверяет сервер, поскольку schemой «хотя бы одно из
+        трёх» не выражается (БР-13)
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: 'Идентификатор, UUID v4'
+        slug:
+          type: string
+          readOnly: true
+          description: Символьный код для публичного адреса; формируется нормализацией наименования
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: 'Наименование клуба, уникальное в пределах реестра'
+        categoryId:
+          type: string
+          format: uuid
+          description: >-
+            Направленность; клуб относится ровно к одной категории. Руководителю смена категории
+            недоступна
+        category:
+          allOf:
+            - $ref: '#/components/schemas/Category'
+          readOnly: true
+          description: Развёрнутые сведения о категории для отображения
+        tagIds:
+          type: array
+          description: Идентификаторы тематических меток; передаются при создании и изменении
+          items:
+            type: string
+            format: uuid
+        tags:
+          type: array
+          readOnly: true
+          description: Развёрнутые сведения о метках для отображения и поиска
+          items:
+            $ref: '#/components/schemas/Tag'
+        shortDescription:
+          type: string
+          minLength: 50
+          maxLength: 200
+          description: Аннотация для каталога
+        fullDescription:
+          type: string
+          minLength: 1
+          maxLength: 2500
+          description: 'Развёрнутое описание деятельности, целей и достижений'
+        place:
+          type: string
+          nullable: true
+          description: 'Место проведения: аудитория, зал, площадка'
+        schedule:
+          type: string
+          nullable: true
+          description: 'Расписание свободным текстом: дни, время, место'
+        admissionNotes:
+          type: string
+          nullable: true
+          description: 'Условия приёма: требования к опыту, порядок приёма'
+        memberLimit:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Предельная численность активных участников; null означает отсутствие ограничения
+        foundedAt:
+          type: string
+          format: date
+          description: Дата признания объединения организацией
+        status:
+          $ref: '#/components/schemas/ClubStatus'
+        contactEmail:
+          type: string
+          nullable: true
+          description: Электронная почта для связи; один из возможных каналов по БР-13
+        contactPhone:
+          type: string
+          nullable: true
+          description: Телефон для связи
+        socialLinks:
+          type: array
+          description: 'Ссылки на сообщества; пустой массив допустим, если заполнена почта или телефон'
+          items:
+            type: string
+        logoUrl:
+          type: string
+          nullable: true
+          description: Ссылка на изображение логотипа; загрузка файлов не реализуется
+        membersCount:
+          type: integer
+          readOnly: true
+          description: Число активных участников; вычисляется подсчётом участий
+        hasFreePlaces:
+          type: boolean
+          readOnly: true
+          description: Есть ли свободные места; при null-лимите всегда true
+        leader:
+          type: object
+          nullable: true
+          readOnly: true
+          description: >-
+            Действующий руководитель, определяется по назначению с незаполненной датой прекращения.
+            null отображается как «не назначен» и попадает в блок «Требует внимания»
+          properties:
+            personType:
+              $ref: '#/components/schemas/PersonType'
+            displayName:
+              type: string
+              description: ФИО руководителя
+          required:
+            - personType
+            - displayName
+        viewer:
+          type: object
+          readOnly: true
+          description: >-
+            Признаки текущего пользователя для вычисления состояния кнопки подачи клиентской
+            функцией. Для гостя оба ложны (ПК-06)
+          properties:
+            hasActiveMembership:
+              type: boolean
+              description: Есть действующее участие в этом клубе
+            hasPendingApplication:
+              type: boolean
+              description: Есть заявка на рассмотрении в этот клуб
+          required:
+            - hasActiveMembership
+            - hasPendingApplication
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Момент создания записи
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Дата подтверждения актуальности — момент последнего сохранения сведений
+      required:
+        - name
+        - categoryId
+        - shortDescription
+        - fullDescription
+        - foundedAt
+      example:
+        id: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+        slug: robototehnika
+        name: Робототехника
+        categoryId: a1c4e7b2-3d58-4f19-9c06-8b2e5d7a1f43
+        category:
+          id: a1c4e7b2-3d58-4f19-9c06-8b2e5d7a1f43
+          name: Техническая
+          slug: tehnicheskaya
+          description: 'Робототехника, программирование, электроника'
+          color: blue
+          clubsCount: 3
+        tagIds:
+          - b93f5d18-6a27-4c04-9e31-5f8d2a6c7b90
+        tags:
+          - id: b93f5d18-6a27-4c04-9e31-5f8d2a6c7b90
+            name: Робототехника
+            slug: robototehnika
+            usageCount: 2
+        shortDescription: >-
+          Конструирование и программирование автономных роботов для соревнований и проектов
+          колледжа.
+        fullDescription: >-
+          Клуб занимается конструированием автономных роботов на базе микроконтроллеров. Участники
+          осваивают схемотехнику, программирование и механику, готовят команды к региональным
+          соревнованиям. Занятия проходят два раза в неделю, опыт не требуется — базовым навыкам
+          обучаем на месте.
+        place: 'Аудитория 312, корпус Б'
+        schedule: 'Вторник и четверг, 15:30–17:00'
+        admissionNotes: Опыт не обязателен. Приветствуется интерес к электронике и готовность работать в команде.
+        memberLimit: 25
+        foundedAt: '2023-09-15'
+        status: RECRUITING
+        contactEmail: robototehnika@studclubs.example
+        contactPhone: +7 900 000-00-10
+        socialLinks:
+          - 'https://vk.com/studclubs_robot'
+        logoUrl: 'https://studclubs.example/logos/robototehnika.png'
+        membersCount: 19
+        hasFreePlaces: true
+        leader:
+          personType: EMPLOYEE
+          displayName: Петрова Мария Сергеевна
+        viewer:
+          hasActiveMembership: false
+          hasPendingApplication: false
+        createdAt: '2023-09-15T09:00:00Z'
+        updatedAt: '2026-12-08T11:30:00Z'
+    ClubCard:
+      description: >-
+        Элемент каталога. Не содержит полного описания и контактов — они запрашиваются в карточке,
+        что уменьшает объём ответа при поиске по 100 клубам (ПН-03)
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор клуба
+        slug:
+          type: string
+          description: Символьный код для перехода к карточке
+        name:
+          type: string
+          description: Наименование клуба
+        shortDescription:
+          type: string
+          description: Аннотация для плитки каталога
+        category:
+          $ref: '#/components/schemas/Category'
+        tags:
+          type: array
+          description: Тематические метки клуба
+          items:
+            $ref: '#/components/schemas/Tag'
+        status:
+          $ref: '#/components/schemas/ClubStatus'
+        foundedAt:
+          type: string
+          format: date
+          description: Дата основания; используется сортировкой
+        logoUrl:
+          type: string
+          nullable: true
+          description: Ссылка на логотип
+        membersCount:
+          type: integer
+          description: Число активных участников
+        memberLimit:
+          type: integer
+          nullable: true
+          description: Предельная численность; null — без ограничения
+        hasFreePlaces:
+          type: boolean
+          description: Есть ли свободные места
+      required:
+        - id
+        - slug
+        - name
+        - shortDescription
+        - category
+        - tags
+        - status
+        - foundedAt
+        - logoUrl
+        - membersCount
+        - memberLimit
+        - hasFreePlaces
+      example:
+        id: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+        slug: robototehnika
+        name: Робототехника
+        shortDescription: >-
+          Конструирование и программирование автономных роботов для соревнований и проектов
+          колледжа.
+        category:
+          id: a1c4e7b2-3d58-4f19-9c06-8b2e5d7a1f43
+          name: Техническая
+          slug: tehnicheskaya
+          description: 'Робототехника, программирование, электроника'
+          color: blue
+          clubsCount: 3
+        tags:
+          - id: b93f5d18-6a27-4c04-9e31-5f8d2a6c7b90
+            name: Робототехника
+            slug: robototehnika
+            usageCount: 2
+        status: RECRUITING
+        foundedAt: '2023-09-15'
+        logoUrl: 'https://studclubs.example/logos/robototehnika.png'
+        membersCount: 19
+        memberLimit: 25
+        hasFreePlaces: true
+    ClubPage:
+      description: Страница каталога клубов со счётчиком найденного
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          properties:
+            items:
+              type: array
+              description: Клубы текущей страницы
+              items:
+                $ref: '#/components/schemas/ClubCard'
+          required:
+            - items
+    Category:
+      description: >-
+        Направленность — элемент закрытого справочника. Каждый клуб относится ровно к одной
+        категории; удаление категории со связанными клубами запрещено (табл. 3.6, ОЦ-01, ОЦ-07)
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Идентификатор категории
+        name:
+          type: string
+          minLength: 1
+          description: 'Наименование направленности, уникальное в справочнике. Длину ТЗ не задаёт'
+        slug:
+          type: string
+          readOnly: true
+          description: Символьный код; формируется нормализацией наименования
+        description:
+          type: string
+          nullable: true
+          description: 'Краткое пояснение того, что относится к направленности'
+        color:
+          type: string
+          description: >-
+            Имя цвета из фиксированной палитры клиента; значения перечисления CATEGORY_COLOR пакета
+            shared. Добавление категории не требует изменения кода
+        clubsCount:
+          type: integer
+          readOnly: true
+          description: Число клубов в категории; вычисляется подсчётом и не хранится
+      required:
+        - name
+        - color
+      example:
+        id: a1c4e7b2-3d58-4f19-9c06-8b2e5d7a1f43
+        name: Техническая
+        slug: tehnicheskaya
+        description: 'Робототехника, программирование, электроника'
+        color: blue
+        clubsCount: 3
+    Tag:
+      description: >-
+        Тематическая метка — элемент открытого справочника. Уточняет содержание деятельности и
+        используется поиском по каталогу (табл. 3.7)
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Идентификатор метки
+        name:
+          type: string
+          minLength: 2
+          maxLength: 40
+          description: 'Наименование метки, уникальное в справочнике'
+        slug:
+          type: string
+          readOnly: true
+          description: >-
+            Символьный код; при совпадении нормализованного наименования подставляется существующая
+            метка
+        usageCount:
+          type: integer
+          readOnly: true
+          description: Число клубов с этой меткой; вычисляется подсчётом связей
+      required:
+        - name
+      example:
+        id: b93f5d18-6a27-4c04-9e31-5f8d2a6c7b90
+        name: Робототехника
+        slug: robototehnika
+        usageCount: 2
+    StudentStatus:
+      description: >-
+        Статус обучения по автомату В.4. GRADUATED и EXPELLED терминальны; запись при этом
+        сохраняется
+      type: string
+      enum:
+        - ENROLLED
+        - GRADUATED
+        - EXPELLED
+      example: ENROLLED
+    Student:
+      description: >-
+        Обучающийся — единственный возможный носитель участия в клубе и источник заявок (табл. 3.2).
+        Условно-обязательные свойства проверяет сервер: год выпуска обязателен при статусе
+        GRADUATED, дата прекращения обучения — при статусе, отличном от ENROLLED
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Идентификатор обучающегося
+        fullName:
+          type: string
+          minLength: 1
+          description: 'Фамилия, имя, отчество. Изменяется только администратором'
+        groupName:
+          type: string
+          minLength: 1
+          description: 'Учебная группа, например 2307'
+        course:
+          type: integer
+          minimum: 1
+          maximum: 6
+          description: Курс обучения
+        specialtyCode:
+          type: string
+          minLength: 1
+          description: Код и наименование специальности
+        email:
+          type: string
+          nullable: true
+          description: Контактный адрес; основной канал связи. Редактируется владельцем в профиле
+        phone:
+          type: string
+          minLength: 1
+          description: Контактный номер телефона
+        enrolledAt:
+          type: string
+          format: date
+          description: Дата начала обучения
+        studyStatus:
+          allOf:
+            - $ref: '#/components/schemas/StudentStatus'
+          readOnly: true
+          description: Статус обучения; изменяется отдельной операцией с каскадом
+        graduationYear:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Год завершения обучения; заполнен при статусе GRADUATED
+        leftAt:
+          type: string
+          format: date
+          nullable: true
+          readOnly: true
+          description: 'Дата прекращения обучения; заполнена при статусе, отличном от ENROLLED'
+        account:
+          allOf:
+            - $ref: '#/components/schemas/Account'
+          readOnly: true
+          description: 'Учётная запись обучающегося; null, если доступ ещё не создан'
+      required:
+        - fullName
+        - groupName
+        - course
+        - specialtyCode
+        - phone
+        - enrolledAt
+      example:
+        id: 3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77
+        fullName: Иванов Иван Иванович
+        groupName: '2307'
+        course: 4
+        specialtyCode: 44.02.06 Профессиональное обучение (по отраслям)
+        email: ivanov.ii@studclubs.example
+        phone: +7 900 000-00-01
+        enrolledAt: '2023-09-01'
+        studyStatus: ENROLLED
+        graduationYear: null
+        leftAt: null
+        account:
+          id: d05b7c34-91ae-4f28-b6d1-3e8a0c57f912
+          login: ivanov.ii
+          status: ACTIVE
+          createdAt: '2023-09-05T08:00:00Z'
+          lastLoginAt: '2026-12-08T09:15:00Z'
+    StudentPage:
+      description: Страница реестра обучающихся
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          properties:
+            items:
+              type: array
+              description: Обучающиеся текущей страницы
+              items:
+                $ref: '#/components/schemas/Student'
+          required:
+            - items
+    Employee:
+      description: >-
+        Сотрудник — лицо в трудовых отношениях с организацией. Может быть руководителем клуба или
+        администратором, но не участником клуба: учебные атрибуты к нему не применяются (табл. 3.3,
+        п. 3.2.4)
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Идентификатор сотрудника
+        fullName:
+          type: string
+          minLength: 1
+          description: 'Фамилия, имя, отчество'
+        position:
+          type: string
+          minLength: 1
+          description: Должность по штатному расписанию
+        department:
+          type: string
+          nullable: true
+          description: Структурное подразделение
+        email:
+          type: string
+          minLength: 1
+          description: Служебный адрес электронной почты
+        phone:
+          type: string
+          minLength: 1
+          description: Служебный номер телефона
+        isAdmin:
+          type: boolean
+          default: false
+          description: >-
+            Признак администратора. Допускается только для работающего сотрудника; изменяется
+            отдельной операцией с контролем ОЦ-11
+        isWorking:
+          type: boolean
+          readOnly: true
+          description: Признак действующего работника; изменяется операцией увольнения
+        terminatedAt:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: Момент увольнения; заполнен при признаке «уволен»
+        account:
+          allOf:
+            - $ref: '#/components/schemas/Account'
+          readOnly: true
+          description: 'Учётная запись сотрудника; null, если доступ не создан'
+      required:
+        - fullName
+        - position
+        - email
+        - phone
+      example:
+        id: 8b2d4e11-0c93-4a7f-b5e2-91d3a6f0c845
+        fullName: Петрова Мария Сергеевна
+        position: Педагог-организатор
+        department: Отдел воспитательной работы
+        email: petrova.ms@studclubs.example
+        phone: +7 900 000-00-20
+        isAdmin: false
+        isWorking: true
+        terminatedAt: null
+        account:
+          id: f71d9b56-2a84-4c17-9e35-0b5d4f6a8c29
+          login: petrova.ms
+          status: ACTIVE
+          createdAt: '2023-09-01T08:00:00Z'
+          lastLoginAt: '2026-12-08T08:40:00Z'
+    EmployeePage:
+      description: Страница реестра сотрудников
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          properties:
+            items:
+              type: array
+              description: Сотрудники текущей страницы
+              items:
+                $ref: '#/components/schemas/Employee'
+          required:
+            - items
+    Account:
+      description: >-
+        Учётная запись — доступ конкретного лица к закрытой части Системы. Хеш пароля не
+        возвращается никогда; роль не хранится и вычисляется сервером (табл. 3.5, Б-03, п. 3.6)
+      type: object
+      nullable: true
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор учётной записи
+        login:
+          type: string
+          description: 'Идентификатор входа, уникальный в пределах Системы'
+        status:
+          type: string
+          enum:
+            - ACTIVE
+            - BLOCKED
+          description: Состояние доступа; проверяется при каждом запросе
+        createdAt:
+          type: string
+          format: date-time
+          description: Момент создания записи
+        lastLoginAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Момент последнего успешного входа; null, если входов не было'
+      required:
+        - id
+        - login
+        - status
+        - createdAt
+        - lastLoginAt
+      example:
+        id: d05b7c34-91ae-4f28-b6d1-3e8a0c57f912
+        login: ivanov.ii
+        status: ACTIVE
+        createdAt: '2023-09-05T08:00:00Z'
+        lastLoginAt: '2026-12-08T09:15:00Z'
+    AccountCreate:
+      description: >-
+        Создание доступа для лица. Заполняется ровно одно поле ссылки — studentId или employeeId — в
+        соответствии с ownerType; это контролируется CHECK-ограничением (ОЦ-12). Одно лицо может
+        иметь не более одной учётной записи (ОЦ-10)
+      type: object
+      properties:
+        ownerType:
+          $ref: '#/components/schemas/PersonType'
+        studentId:
+          type: string
+          format: uuid
+          description: Ссылка на обучающегося; заполняется при ownerType = STUDENT
+        employeeId:
+          type: string
+          format: uuid
+          description: Ссылка на сотрудника; заполняется при ownerType = EMPLOYEE
+        login:
+          type: string
+          minLength: 1
+          description: 'Идентификатор входа, уникальный в Системе'
+        initialPassword:
+          $ref: '#/components/schemas/Password'
+      required:
+        - ownerType
+        - login
+        - initialPassword
+      example:
+        ownerType: STUDENT
+        studentId: 3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77
+        login: ivanov.ii
+        initialPassword: Synthetic2026
+    Assignment:
+      description: >-
+        Назначение руководителя — административное полномочие, закреплённое за лицом в отношении
+        клуба (табл. 3.4). Не создаёт участие и не меняет его состояние. Действующим считается
+        назначение с незаполненной датой прекращения; на клуб допускается не более одного (ОЦ-02)
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Идентификатор назначения
+        clubId:
+          type: string
+          format: uuid
+          description: 'Клуб, к которому относятся полномочия'
+        subjectType:
+          $ref: '#/components/schemas/PersonType'
+        studentId:
+          type: string
+          format: uuid
+          description: Ссылка на обучающегося; заполняется при subjectType = STUDENT
+        employeeId:
+          type: string
+          format: uuid
+          description: Ссылка на сотрудника; заполняется при subjectType = EMPLOYEE
+        displayName:
+          type: string
+          readOnly: true
+          description: ФИО назначаемого лица для отображения
+        grantedByEmployeeId:
+          type: string
+          format: uuid
+          readOnly: true
+          description: 'Администратор, принявший решение; берётся из токена'
+        grantedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Момент наделения полномочиями
+        revokedAt:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: Момент прекращения полномочий; null означает действующее назначение
+        revokeReason:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Основание прекращения; заполнено при прекращении
+      required:
+        - clubId
+        - subjectType
+      example:
+        id: 0a82ec67-3b95-4d28-af46-1c6e5a7b9d30
+        clubId: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+        subjectType: EMPLOYEE
+        employeeId: 8b2d4e11-0c93-4a7f-b5e2-91d3a6f0c845
+        displayName: Петрова Мария Сергеевна
+        grantedByEmployeeId: 1b93fd78-4c06-4e39-b057-2d7f6b8c0e41
+        grantedAt: '2023-09-15T09:00:00Z'
+        revokedAt: null
+        revokeReason: null
+    ApplicationStatus:
+      description: >-
+        Состояние заявки по автомату В.1. APPROVED, REJECTED и WITHDRAWN терминальны; повторное
+        обращение оформляется новой заявкой
+      type: string
+      enum:
+        - PENDING
+        - APPROVED
+        - REJECTED
+        - WITHDRAWN
+      example: PENDING
+    Application:
+      description: >-
+        Заявка на вступление — учётная единица процесса приёма (табл. 3.8). Описывает ход
+        рассмотрения, а не факт членства. Условно-обязательные свойства проверяет сервер: дата
+        решения и инициатор обязательны при терминальном состоянии, причина отказа — при REJECTED
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Идентификатор заявки
+        clubId:
+          type: string
+          format: uuid
+          description: 'Клуб, в который подаётся обращение'
+        club:
+          allOf:
+            - $ref: '#/components/schemas/ClubRef'
+          readOnly: true
+          description: Краткие сведения о клубе для отображения в списке
+        student:
+          allOf:
+            - $ref: '#/components/schemas/PersonRef'
+          readOnly: true
+          description: Заявитель; определяется токеном при подаче
+        motivationText:
+          type: string
+          minLength: 50
+          maxLength: 1000
+          description: 'Мотивационное письмо: почему обучающийся хочет вступить в клуб'
+        experienceText:
+          type: string
+          maxLength: 500
+          nullable: true
+          description: Сведения о предыдущих достижениях или похожей деятельности
+        consent:
+          type: boolean
+          enum:
+            - true
+          description: Согласие на обработку персональных данных; допускается только true (БР-04)
+        consentVersion:
+          type: string
+          minLength: 1
+          description: >-
+            Версия текста согласия, с которым согласился заявитель; берётся из операции получения
+            согласия
+        status:
+          allOf:
+            - $ref: '#/components/schemas/ApplicationStatus'
+          readOnly: true
+          description: Состояние заявки; изменяется операциями решения и отзыва
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Момент подачи заявки
+        waitingDays:
+          type: integer
+          readOnly: true
+          description: Дней с подачи; вычисляется и не хранится. Значение больше 7 выделяется в очереди (УЗ-05)
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: Момент перехода в терминальное состояние
+        decidedByAccountId:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: >-
+            Учётная запись, выполнившая переход: руководитель или администратор при решении,
+            заявитель при отзыве
+        rejectionReason:
+          type: string
+          nullable: true
+          readOnly: true
+          description: 'Причина отказа, не менее 10 символов; видна заявителю (БР-05)'
+        leaderComment:
+          type: string
+          nullable: true
+          readOnly: true
+          description: Свободный комментарий руководителя
+        availableTransitions:
+          type: array
+          readOnly: true
+          description: >-
+            Допустимые переходы для текущего пользователя, вычисленные автоматом В.1. Клиент строит
+            по ним набор кнопок (УЗ-06)
+          items:
+            type: string
+        history:
+          type: array
+          readOnly: true
+          description: >-
+            История состояний — проекция журнала по объекту. Сам журнал руководителю недоступен,
+            поэтому история отдаётся с карточкой
+          items:
+            $ref: '#/components/schemas/AuditEntry'
+      required:
+        - clubId
+        - motivationText
+        - consent
+        - consentVersion
+      example:
+        id: e62c8a45-1f73-4b09-8d26-9a4c3e5f7b18
+        clubId: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+        club:
+          id: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+          slug: robototehnika
+          name: Робототехника
+        student:
+          id: 3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77
+          fullName: Иванов Иван Иванович
+          groupName: '2307'
+          course: 4
+        motivationText: >-
+          Хочу научиться конструировать автономных роботов и участвовать в соревнованиях. Есть опыт
+          сборки простых схем на Arduino, готов разбираться в механике и помогать команде.
+        experienceText: Собирал модель манипулятора на Arduino в рамках учебного проекта.
+        consent: true
+        consentVersion: '2026-11-27'
+        status: PENDING
+        createdAt: '2026-12-01T14:20:00Z'
+        waitingDays: 7
+        decidedAt: null
+        decidedByAccountId: null
+        rejectionReason: null
+        leaderComment: null
+        availableTransitions:
+          - APPROVED
+          - REJECTED
+          - WITHDRAWN
+        history: []
+    ApplicationPage:
+      description: Страница списка заявок со счётчиком найденного
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          properties:
+            items:
+              type: array
+              description: 'Заявки текущей страницы, старые сверху'
+              items:
+                $ref: '#/components/schemas/Application'
+          required:
+            - items
+    Decision:
+      description: >-
+        Решение по заявке. Отзыв выполняется отдельной операцией, поскольку инициатор другой —
+        заявитель, а не руководитель (В.1)
+      type: object
+      properties:
+        decision:
+          type: string
+          enum:
+            - APPROVED
+            - REJECTED
+          description: Одобрение создаёт участие; отказ требует причину
+        rejectionReason:
+          type: string
+          minLength: 10
+          description: >-
+            Причина отказа, не менее 10 символов; обязательна при REJECTED, проверяется сервером
+            (БР-05)
+        leaderComment:
+          type: string
+          nullable: true
+          description: Необязательный комментарий руководителя
+      required:
+        - decision
+      example:
+        decision: REJECTED
+        rejectionReason: 'Набор в этом сезоне завершён, приглашаем подать заявку в следующем семестре.'
+        leaderComment: 'Опыт достаточный, вопрос только в наличии мест.'
+    MembershipRole:
+      description: >-
+        Роль в составе клуба. Отражает статус обучающегося внутри коллектива и не заменяет
+        административного назначения руководителя (п. 3.2.11)
+      type: string
+      enum:
+        - MEMBER
+        - CORE
+        - DEPUTY
+      example: MEMBER
+    MembershipStatus:
+      description: >-
+        Состояние участия по автомату В.2. ACTIVE → ENDED необратим, запись сохраняется (мягкое
+        удаление)
+      type: string
+      enum:
+        - ACTIVE
+        - ENDED
+      example: ACTIVE
+    MembershipEndReason:
+      description: >-
+        Причина завершения участия. Разделение существенно для интерпретации: выбытие по выпуску —
+        норма, по исключению — сигнал о неблагополучии (п. 3.2.11)
+      type: string
+      enum:
+        - EXCLUDED
+        - VOLUNTARY
+        - GRADUATED
+        - EXPELLED
+      example: VOLUNTARY
+    Membership:
+      description: >-
+        Участие — факт пребывания обучающегося в клубе с ролью, состоянием и периодом (табл. 3.9).
+        Возникает при одобрении заявки либо ручном внесении. Условно-обязательные свойства проверяет
+        сервер: заявка-источник при APPLICATION, причина ручного добавления при MANUAL, дата и
+        причина завершения при ENDED
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Идентификатор участия
+        clubId:
+          type: string
+          format: uuid
+          description: Клуб участия
+        club:
+          allOf:
+            - $ref: '#/components/schemas/ClubRef'
+          readOnly: true
+          description: Краткие сведения о клубе
+        studentId:
+          type: string
+          format: uuid
+          description: Обучающийся — участник клуба
+        student:
+          allOf:
+            - $ref: '#/components/schemas/PersonRef'
+          readOnly: true
+          description: Краткие сведения об участнике без контактов
+        source:
+          type: string
+          enum:
+            - APPLICATION
+            - MANUAL
+          readOnly: true
+          description: 'Источник возникновения: одобрение заявки или ручное добавление'
+        sourceApplicationId:
+          type: string
+          format: uuid
+          nullable: true
+          readOnly: true
+          description: >-
+            Заявка-источник; заполнена при source = APPLICATION. Одна заявка порождает не более
+            одного участия (БР-06)
+        manualReason:
+          type: string
+          minLength: 1
+          description: Основание внесения в обход процедуры приёма; обязательно при ручном добавлении (УС-02)
+        role:
+          $ref: '#/components/schemas/MembershipRole'
+        status:
+          allOf:
+            - $ref: '#/components/schemas/MembershipStatus'
+          readOnly: true
+          description: Состояние участия; изменяется операцией прекращения
+        joinedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Момент начала членства
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+          readOnly: true
+          description: Момент завершения; проставляется сервером при прекращении
+        endReason:
+          allOf:
+            - $ref: '#/components/schemas/MembershipEndReason'
+          nullable: true
+          readOnly: true
+          description: Причина завершения; заполнена при состоянии ENDED
+        note:
+          type: string
+          nullable: true
+          description: Комментарий руководителя; обязателен при прекращении по В.2
+        updatedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Момент последнего изменения записи
+      required:
+        - clubId
+        - studentId
+        - manualReason
+      example:
+        id: f71d9b56-2a84-4c17-9e35-0b5d4f6a8c29
+        clubId: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+        club:
+          id: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+          slug: robototehnika
+          name: Робототехника
+        studentId: 3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77
+        student:
+          id: 3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77
+          fullName: Иванов Иван Иванович
+          groupName: '2307'
+          course: 4
+        source: APPLICATION
+        sourceApplicationId: e62c8a45-1f73-4b09-8d26-9a4c3e5f7b18
+        manualReason: null
+        role: MEMBER
+        status: ACTIVE
+        joinedAt: '2026-12-02T10:05:00Z'
+        endedAt: null
+        endReason: null
+        note: null
+        updatedAt: '2026-12-02T10:05:00Z'
+    MembershipPage:
+      description: Страница реестра участий со счётчиком найденного
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          properties:
+            items:
+              type: array
+              description: Участия текущей страницы
+              items:
+                $ref: '#/components/schemas/Membership'
+          required:
+            - items
+    AuditAction:
+      description: >-
+        Вид действия в журнале (табл. 3.10). Действия выхода в перечне нет: выход выполняется
+        клиентом и серверной операции не имеет
+      type: string
+      enum:
+        - CREATE
+        - UPDATE
+        - STATE_CHANGE
+        - DELETE
+        - LOGIN
+        - BLOCK
+        - EXPORT
+        - IMPORT
+        - RESET
+      example: STATE_CHANGE
+    AuditEntry:
+      description: >-
+        Неизменяемое свидетельство операции (табл. 3.10). Наименование объекта хранится снимком,
+        поэтому история читается после переименования или архивирования. Связь с объектом — пара
+        «тип — идентификатор» без внешнего ключа. Редактирование и удаление записей запрещено
+        (ЖА-03)
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Идентификатор журнальной записи
+        occurredAt:
+          type: string
+          format: date-time
+          description: Момент операции в UTC
+        accountId:
+          type: string
+          format: uuid
+          description: >-
+            Учётная запись, выполнившая операцию. Каскадные изменения фиксируются от имени
+            инициатора
+        actorName:
+          type: string
+          description: ФИО субъекта на момент операции
+        actorRole:
+          type: string
+          enum:
+            - STUDENT
+            - LEADER
+            - ADMIN
+          description: 'Роль, в которой лицо действовало. Гость операций изменения не выполняет'
+        action:
+          $ref: '#/components/schemas/AuditAction'
+        entityType:
+          type: string
+          description: 'Наименование сущности: club, student, application, membership и другие'
+        entityId:
+          type: string
+          description: Идентификатор записи; для операций над всей Системой — служебный код
+        entityTitle:
+          type: string
+          description: Снимок наименования объекта на момент операции
+        changes:
+          type: array
+          nullable: true
+          description: >-
+            Состав изменений «было → стало». Для создания и удаления — снимок результирующего
+            состояния; для операций без изменения полей — null
+          items:
+            type: object
+            description: Изменение одного поля
+            properties:
+              field:
+                type: string
+                description: Имя поля в camelCase
+              before:
+                type: string
+                nullable: true
+                description: 'Прежнее значение, сериализованное в строку; null при создании'
+              after:
+                type: string
+                nullable: true
+                description: 'Новое значение, сериализованное в строку; null при удалении'
+            required:
+              - field
+              - before
+              - after
+        context:
+          type: string
+          nullable: true
+          description: 'Причина, параметры операции, версия импортированного файла — сериализованный контекст'
+      required:
+        - id
+        - occurredAt
+        - accountId
+        - actorName
+        - actorRole
+        - action
+        - entityType
+        - entityId
+        - entityTitle
+        - changes
+        - context
+      example:
+        id: 1b93fd78-4c06-4e39-b057-2d7f6b8c0e41
+        occurredAt: '2026-12-02T10:05:00Z'
+        accountId: f71d9b56-2a84-4c17-9e35-0b5d4f6a8c29
+        actorName: Петрова Мария Сергеевна
+        actorRole: LEADER
+        action: STATE_CHANGE
+        entityType: application
+        entityId: e62c8a45-1f73-4b09-8d26-9a4c3e5f7b18
+        entityTitle: Заявка Иванова И. И. в клуб «Робототехника»
+        changes:
+          - field: status
+            before: PENDING
+            after: APPROVED
+          - field: decidedAt
+            before: null
+            after: '2026-12-02T10:05:00Z'
+        context: Одобрение с созданием участия ACTIVE/MEMBER
+    AuditPage:
+      description: Страница журнала действий
+      allOf:
+        - $ref: '#/components/schemas/Pagination'
+        - type: object
+          properties:
+            items:
+              type: array
+              description: Записи журнала текущей страницы
+              items:
+                $ref: '#/components/schemas/AuditEntry'
+          required:
+            - items
+    AdminOverview:
+      description: >-
+        Сведения панели администратора. Блок «Требует внимания» показывает клубы без действующего
+        руководителя и приостановленные клубы — отсутствие руководителя допустимо и выводится именно
+        здесь (АДМ-01, ОЦ-02)
+      type: object
+      properties:
+        clubsCount:
+          type: integer
+          description: 'Число клубов в реестре, кроме расформированных'
+        activeClubsCount:
+          type: integer
+          description: Число клубов в состояниях RECRUITING и ACTIVE
+        membersCount:
+          type: integer
+          description: Число активных участий по всем клубам
+        pendingApplicationsCount:
+          type: integer
+          description: Число заявок на рассмотрении
+        clubsWithoutLeader:
+          type: array
+          description: Клубы без действующего назначения руководителя
+          items:
+            $ref: '#/components/schemas/ClubRef'
+        suspendedClubs:
+          type: array
+          description: Клубы в состоянии SUSPENDED
+          items:
+            $ref: '#/components/schemas/ClubRef'
+      required:
+        - clubsCount
+        - activeClubsCount
+        - membersCount
+        - pendingApplicationsCount
+        - clubsWithoutLeader
+        - suspendedClubs
+      example:
+        clubsCount: 5
+        activeClubsCount: 4
+        membersCount: 47
+        pendingApplicationsCount: 6
+        clubsWithoutLeader:
+          - id: 2c94ae89-5d17-4f30-8a68-3e8a7c9d1b52
+            slug: teatr
+            name: Театральная студия
+        suspendedClubs:
+          - id: 3d05bf90-6e28-4a41-9b79-4f9b8d0e2c63
+            slug: shahmaty
+            name: Шахматный клуб
+    SystemStatus:
+      description: >-
+        Состояние хранилища для страницы управления данными. Версия схемы берётся из применённых
+        миграций, дата копии — из журнала: служебная таблица метаданных не предусматривается (УД-01,
+        п. 5.1)
+      type: object
+      properties:
+        tableCounts:
+          type: object
+          description: Число записей по каждой таблице; ключ — имя таблицы в snake_case
+          additionalProperties:
+            type: integer
+        schemaVersion:
+          type: string
+          description: Идентификатор последней применённой миграции
+        lastBackupAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: 'Момент последней операции экспорта по журналу; null, если выгрузок не было'
+        health:
+          type: string
+          enum:
+            - OK
+            - DEGRADED
+          description: 'Результат проверки работоспособности: OK — база отвечает, DEGRADED — база недоступна'
+      required:
+        - tableCounts
+        - schemaVersion
+        - lastBackupAt
+        - health
+      example:
+        tableCounts:
+          club: 5
+          student: 15
+          employee: 3
+          leader_assignment: 4
+          user_account: 18
+          category: 5
+          tag: 12
+          club_tag: 9
+          application: 6
+          membership: 47
+          audit_log: 132
+        schemaVersion: 20261127120000_init
+        lastBackupAt: '2026-12-07T18:00:00Z'
+        health: OK
+    Backup:
+      description: >-
+        Резервная копия — единый файл со всеми операционными данными и метаданными (п. 5.6).
+        Включает хеши паролей, но не пароли в открытом виде. Предназначена только администратору;
+        хранится вне репозитория, передача третьим лицам запрещена
+      type: object
+      properties:
+        schemaVersion:
+          type: string
+          description: Версия схемы на момент выгрузки; импорт принимает только совпадающую
+        createdAt:
+          type: string
+          format: date-time
+          description: Момент создания копии
+        recordCounts:
+          type: object
+          description: Число выгруженных записей по таблицам
+          additionalProperties:
+            type: integer
+        tables:
+          type: object
+          description: 'Содержимое одиннадцати таблиц; ключ — имя таблицы в snake_case, значение — массив строк'
+          additionalProperties:
+            type: array
+            items:
+              type: object
+      required:
+        - schemaVersion
+        - createdAt
+        - recordCounts
+        - tables
+      example:
+        schemaVersion: 20261127120000_init
+        createdAt: '2026-12-07T18:00:00Z'
+        recordCounts:
+          club: 5
+          student: 15
+          membership: 47
+        tables:
+          club:
+            - id: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+              slug: robototehnika
+              name: Робототехника
+              status: RECRUITING
+          student:
+            - id: 3f1a9c2e-7b41-4d58-9a0e-2c6f8d1b4e77
+              full_name: Иванов Иван Иванович
+              group_name: '2307'
+    Report:
+      description: >-
+        Сводная отчётная форма по клубам. Все показатели вычисляются из первичных данных и не
+        хранятся. При отсутствии рассмотренных заявок за период доля одобрения и средний срок равны
+        null — деление на ноль не подменяется нулём (АО-01, п. 3.2.13)
+      type: object
+      properties:
+        from:
+          type: string
+          format: date
+          nullable: true
+          description: Начало периода; null — без ограничения снизу
+        to:
+          type: string
+          format: date
+          nullable: true
+          description: Конец периода; null — без ограничения сверху
+        rows:
+          type: array
+          description: Строка отчёта на каждый клуб в области видимости
+          items:
+            type: object
+            description: Показатели одного клуба
+            properties:
+              club:
+                $ref: '#/components/schemas/ClubRef'
+              categoryName:
+                type: string
+                description: Наименование направленности
+              leaderName:
+                type: string
+                nullable: true
+                description: ФИО действующего руководителя; null — не назначен
+              activeMembersCount:
+                type: integer
+                description: Число активных участников на момент построения
+              applicationsCount:
+                type: integer
+                description: 'Число заявок, поданных за период'
+              approvalRate:
+                type: number
+                nullable: true
+                description: 'Доля одобренных среди рассмотренных, от 0 до 1; null, если рассмотренных не было'
+              avgDecisionDays:
+                type: number
+                nullable: true
+                description: 'Средний срок от подачи до решения в днях; null, если решений не было'
+            required:
+              - club
+              - categoryName
+              - leaderName
+              - activeMembersCount
+              - applicationsCount
+              - approvalRate
+              - avgDecisionDays
+      required:
+        - from
+        - to
+        - rows
+      example:
+        from: '2026-09-01'
+        to: '2026-12-08'
+        rows:
+          - club:
+              id: c47a1f90-3e82-4b16-8d05-7f2a9e3b1c60
+              slug: robototehnika
+              name: Робототехника
+            categoryName: Техническая
+            leaderName: Петрова Мария Сергеевна
+            activeMembersCount: 19
+            applicationsCount: 12
+            approvalRate: 0.75
+            avgDecisionDays: 3.4
+          - club:
+              id: 2c94ae89-5d17-4f30-8a68-3e8a7c9d1b52
+              slug: teatr
+              name: Театральная студия
+            categoryName: Творческая
+            leaderName: null
+            activeMembersCount: 8
+            applicationsCount: 0
+            approvalRate: null
+            avgDecisionDays: null
